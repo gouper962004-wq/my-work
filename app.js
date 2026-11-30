@@ -200,6 +200,7 @@ async function setCompleted(t, completed) {
     await asana('/tasks/' + encodeURIComponent(t.gid), { method: 'PUT', body: { data: { completed } } });
     t.done = completed;
     toast(completed ? 'ปิดงานใน Asana แล้ว ✓ · ติ๊กงานอื่นต่อได้เลย' : 'เปิดงานใหม่ใน Asana แล้ว');
+    document.dispatchEvent(new CustomEvent('ut-tick', { detail: { completed } }));
   } catch (e) {
     toast(e.status === 403 ? 'ไม่มีสิทธิ์แก้งานนี้ใน Asana' : 'บันทึกใน Asana ไม่สำเร็จ ลองอีกครั้ง');
   } finally {
@@ -456,7 +457,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;

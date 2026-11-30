@@ -243,3 +243,31 @@ details.proj-row[open] .pname::before{content:'▾ '}
 .docbox.ok > summary{color:var(--ok)} .docbox.ok > summary b{background:rgba(95,227,168,.14)}
 .docbox > .list{margin-top:10px}
 .docbox .doc-row{background:var(--panel)}
+
+/* ===== คุโระขยับ ===== */
+.hero{position:relative}
+.kuro{cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:50% 90%}
+.bubble.k-pop{animation:k-bubble .35s ease-out}
+@keyframes k-bubble{0%{transform:scale(.85);opacity:.4}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.kuro.k-jump{animation:k-jump .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes k-jump{0%{transform:translateY(0) scale(1,1)}15%{transform:translateY(4px) scale(1.08,.9)}40%{transform:translateY(-26px) scale(.95,1.07)}65%{transform:translateY(0) scale(1.05,.95)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+.kuro.k-shake{animation:k-shake .8s ease-in-out}
+@keyframes k-shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg)}30%{transform:rotate(6deg)}45%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}}
+.kuro.k-wiggle{animation:k-wiggle .7s ease-in-out}
+@keyframes k-wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.kuro.k-stretch{animation:k-stretch 1s ease-in-out}
+@keyframes k-stretch{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.12)}55%{transform:scale(1.06,.94)}75%{transform:scale(.98,1.03)}}
+.kuro.k-spin{animation:k-spin 1s ease-in-out}
+@keyframes k-spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
+.kuro.k-cheer{animation:k-cheer 1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes k-cheer{0%{transform:translateY(0)}20%{transform:translateY(-22px) rotate(-6deg)}40%{transform:translateY(0) rotate(0)}60%{transform:translateY(-14px) rotate(6deg)}80%{transform:translateY(0)}100%{transform:translateY(0)}}
+.k-fx{position:absolute;z-index:3;font-size:22px;pointer-events:none;opacity:0;animation:k-fx 1.4s ease-out forwards}
+@keyframes k-fx{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1;transform:translate(calc(var(--dx) * .3),-14px) scale(1.15)}100%{opacity:0;transform:translate(var(--dx),-70px) scale(.9)}}
+.k-popup{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:23;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid #34356a;border-radius:999px;padding:4px 14px 4px 4px;font-size:13px;color:#cfcaf5;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:80vw}
+.k-popup[hidden]{display:none}
+.k-popup img{height:52px;width:auto}
+.k-popup.show{animation:k-popin .45s cubic-bezier(.3,1.6,.5,1)}
+.k-popup.show img{animation:k-cheer 1s .2s cubic-bezier(.3,1.6,.5,1)}
+@keyframes k-popin{0%{transform:translateY(40px) scale(.6);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.kuro[class*='k-'],.k-popup.show,.k-popup.show img,.bubble.k-pop{animation:none}}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom))}
