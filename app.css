@@ -344,3 +344,6 @@ dialog label.lang-opt input{position:absolute;opacity:0;pointer-events:none}
 .lang-opt span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font-size:14.5px}
 .lang-opt input:checked + span{border-color:var(--kuro);background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(90,141,238,.25));box-shadow:0 0 0 1px var(--kuro) inset}
 .lang-opt input:focus-visible + span{outline:2px solid var(--kuro);outline-offset:2px}
+
+.vlangs{grid-template-columns:1.3fr 1fr}
+.vlangs .lang-opt span{font-size:13px}

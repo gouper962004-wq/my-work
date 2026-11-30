@@ -1,6 +1,6 @@
 // Service worker: เก็บไฟล์ของแอปไว้ในเครื่อง เพื่อให้เปิดเร็วและเปิดได้แม้สัญญาณไม่ดี
 // ข้อมูลจาก Asana ไม่ถูกเก็บที่นี่ (ดึงสดทุกครั้ง)
-const VERSION = 'ut-v22';
+const VERSION = 'ut-v23';
 const SHELL = [
   './', './index.html', './app.css', './i18n.js', './i18n-dict.js', './app.js', './team.js', './stations.js', './onedrive.js', './fx.js', './kuro.js', './game.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
@@ -27,7 +27,7 @@ self.addEventListener('fetch', (e) => {
   // เฉพาะไฟล์ของแอปเอง (ไม่ยุ่งกับ Asana / Microsoft)
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // วิดีโอคุโระ: ให้เบราว์เซอร์โหลดเอง (รองรับการเล่นแบบสตรีมบน iPhone)
-  if (url.pathname.endsWith('.mp4')) return;
+  if (/\.(mp4|mp3)$/.test(url.pathname)) return;
   // โหลดจากเน็ตก่อน ถ้าไม่มีเน็ตค่อยใช้ของที่เก็บไว้
   e.respondWith(
     fetch(req, { cache: 'no-cache' }).then((res) => {

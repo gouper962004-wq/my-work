@@ -115,6 +115,7 @@
   function start() {
     resize(); S = fresh(); panel.hidden = true; running = true; paused = false;
     say(rand(LINES.start)); hud(); FX('wake', 'tap');
+    if (window.UT_kuroClip) window.UT_kuroClip('bouken');
     last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function pause() { if (!running || paused) return; paused = true; showPanel('pause'); }
@@ -123,7 +124,7 @@
     running = false;
     const best = getBest();
     S.newBest = S.score > best;
-    if (S.newBest) { setBest(S.score); FX('party', 'party'); } else { FX('yawn', 'undo'); }
+    if (S.newBest) { setBest(S.score); FX('party', 'party'); if (window.UT_kuroClip) window.UT_kuroClip('waku'); } else { FX('yawn', 'undo'); }
     hud(); draw(); showPanel('over');
   }
 

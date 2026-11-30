@@ -72,56 +72,127 @@
   const safePlay = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   if (!reduce) safePlay(idleV); else { idleV.removeAttribute('autoplay'); idleV.pause(); }
 
-  // ---------- คุโระพูด (ใช้เสียงอ่านของเครื่อง) ----------
-  const K_VOICE = 'ut_voice';
+  // ---------- คุโระพูด ----------
+  // เสียงต้นฉบับ (ญี่ปุ่น) = คลิปจริง + เสียงอ่านภาษาญี่ปุ่นของเครื่อง · ข้อความในกล่องเป็นคำบรรยายตามภาษาแอป
+  const K_VOICE = 'ut_voice', K_VLANG = 'ut_voice_lang';
   const synth = window.speechSynthesis;
   const voiceOn = () => { try { return localStorage.getItem(K_VOICE) !== '0'; } catch (_) { return true; } };
-  const SPEECH_LANG = { th: 'th-TH', lo: 'lo-LA', en: 'en-US' }[LANG] || 'th-TH';
-  let voice = null, voiceIsMale = false;
-  function pickVoice() {
-    if (!synth) return;
-    const code = SPEECH_LANG.slice(0, 2);
-    const vs = synth.getVoices().filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code));
-    // ชอบเสียงผู้ชายก่อน (ให้ใกล้เสียงต้นฉบับของคุโระ) ถ้าเครื่องมี
-    const male = vs.find((v) => /\bmale\b|man\b|ชาย|niwat|pattara/i.test(v.name) && !/female/i.test(v.name));
-    voice = male || vs.find((v) => v.localService) || vs[0] || null;
-    voiceIsMale = !!male;
-  }
-  if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (_) { synth.onvoiceschanged = pickVoice; } }
-  function speak(text) {
-    if (!synth || !voiceOn() || !text) return false;
-    const clean = String(text).replace(/[\p{Extended_Pictographic}\u200d\ufe0f✓✗✕×]/gu, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!clean) return false;
-    if (!voice) pickVoice();
-    if (!voice && LANG === 'lo') return false;          // ไม่มีเสียงลาว: ไม่อ่านด้วยเสียงภาษาอื่น
+  const vlang = () => { try { return localStorage.getItem(K_VLANG) === 'app' ? 'app' : 'ja'; } catch (_) { return 'ja'; } };
+
+  // คลิปเสียงจริงของคุโระ
+  const CLIP = {
+    yaho: { sub: t('ทุกคน ยาโฮ้~!'), act: 'blink' },
+    chibi: { sub: t('ขอบคุณที่มาดูคุโระตัวจิ๋วนะ!'), act: 'smile' },
+    arigato: { sub: t('ขอบคุณที่แวะมาดูนะ!'), act: 'smile' },
+    waku: { sub: t('ตื่นเต้นสุด ๆ ไปเลย!'), act: 'grin' },
+    bouken: { sub: t('ไปผจญภัยสนุก ๆ ด้วยกันนะ!'), act: 'grin' },
+  };
+  let clipAudio = null;
+  function playClip(name) {
+    if (!voiceOn() || vlang() !== 'ja' || !CLIP[name]) return false;
     try {
-      synth.cancel();
+      if (synth) synth.cancel();
+      if (clipAudio) clipAudio.pause();
+      clipAudio = new Audio('img/k/voice/' + name + '.mp3?v=23');
+      const p = clipAudio.play(); if (p && p.catch) p.catch(() => {});
+      return true;
+    } catch (_) { return false; }
+  }
+  window.UT_kuroClip = (name) => { const c = CLIP[name]; if (!c) return; if (playClip(name)) say(c.sub, 3500); };
+
+  // บทพูดภาษาญี่ปุ่น (คีย์ = ข้อความไทยต้นฉบับ)
+  const JA = {
+    'อืม… งานไหนก่อนดีนะ': 'うーん…どの仕事から始めようかな', 'เดี๋ยวนะ… คิดออกแล้ว!': 'ちょっと待って…わかった！',
+    'ขอเช็กอีกรอบก่อนนะ': 'もう一回チェックしてみるね', 'อ๊ะ! นึกขึ้นได้ว่ามีงานต้องตาม': 'あっ！フォローする仕事を思い出した',
+    'กราฟขึ้นแล้ว ดีใจจัง': 'グラフが上がった！うれしいな', 'วันนี้ไปได้สวยนะ': '今日はいい感じだね',
+    'ทำงานด้วยกันสนุกดี': '一緒に仕事するの、楽しいね', 'ยิ้มหน่อย งานจะได้เบาลง 😊': '笑って！仕事が軽くなるよ',
+    'หาววว… ขอกาแฟสักแก้ว ☕': 'ふぁ〜…コーヒー一杯ちょうだい', 'ง่วงจัง แต่ยังไหวอยู่': '眠いなぁ…でもまだ大丈夫',
+    'พักสายตาสักนิดนะ': 'ちょっと目を休めてね', 'ลุกไปยืดเส้นหน่อยไหม?': '立ってストレッチしない？',
+    'เอกสารนี้ถึงไหนแล้วน้า…': 'この書類、今どこまで進んだかなぁ…', 'ลองดูงานที่ใกล้กำหนดก่อนดีไหม': '締め切りが近い仕事から見てみる？',
+    'คิดอยู่ว่าสถานีไหนต้องไปเช็ก': 'どのステーションをチェックしに行こうかな', 'ถ้าค้างนานไป ลองทักเจ้าของงานดูนะ': '止まってたら、担当の人に声をかけてみてね',
+    'เยี่ยมไปเลย! 😁': 'さすが！', 'แบบนี้แหละ เก่งมาก': 'その調子！すごいね', 'ฮี่ ๆ งานลดลงแล้ว': 'えへへ、仕事が減ったよ', 'สู้ต่อ! อีกนิดเดียว': 'がんばれ！あと少し！',
+    'ว่าไง มีอะไรให้ช่วยไหม?': 'どうしたの？何か手伝おうか？', 'อยู่ตรงนี้นะ ไม่ได้หลับ (มั้ง)': 'ここにいるよ。寝てないよ…たぶん',
+    'แตะอีกทีสิ มีท่าอื่นด้วยนะ': 'もう一回タッチして！他のポーズもあるよ', 'กำลังดูงานให้อยู่เลย': '仕事をちゃんと見てるよ',
+    'ห๊ะ! ไม่ได้หลับนะ แค่พักสายตา': 'はっ！寝てないよ、目を休めてただけ！', 'ตื่นแล้ว ๆ ลุยงานต่อ!': '起きた起きた！仕事に戻ろう！',
+    'อ้าว… หลับไปตอนไหนเนี่ย': 'あれ…いつの間に寝ちゃったんだろう', 'ขอบคุณที่ปลุกนะ 😅': '起こしてくれてありがとう',
+    'เยี่ยม! ปิดไปอีก 1 งาน ✓': 'やった！もう一つ完了！', 'เก่งมาก! งานลดลงแล้ว': 'すごい！仕事が減ったよ', 'อีกนิดเดียว สู้ ๆ!': 'あと少し、がんばって！',
+    'ปิดงานได้สวย ✨': 'きれいに片付いたね', 'เย้! เคลียร์ไปอีกอัน': 'やったー！また一つクリア！', 'ติ๊กแล้วรู้สึกดีใช่ไหมล่ะ 😁': 'チェックすると気持ちいいでしょ？',
+    'อ้าว… เปิดงานนี้ใหม่เหรอ': 'あれ…この仕事、また開くの？', 'ไม่เป็นไร กลับมาทำต่อได้': '大丈夫、また続ければいいよ', 'โอเค งานนี้กลับมาอยู่ในรายการแล้ว': 'オッケー、リストに戻したよ',
+    'พอแล้ว ๆ จิ้มรัวแบบนี้ ทำงานไม่ได้นะ 😵': 'もういいって！そんなにつつかれたら仕事できないよ〜', 'ใจเย็น ๆ คุโระเวียนหัวแล้ว 🌀': '落ち着いて…クロ、目が回っちゃう', 'ฮ่า ๆ จั๊กจี้นะ!': 'あはは、くすぐったいよ！',
+    'งานใหญ่ทุกงาน เริ่มจากติ๊กงานเล็กงานแรก': '大きな仕事も、最初の小さなチェックから始まるんだ', 'ทำทีละอย่าง ดีกว่าทำทุกอย่างพร้อมกันครึ่ง ๆ': '全部を中途半端にするより、一つずつやろう',
+    'วันนี้ไม่ต้องสมบูรณ์แบบ แค่ดีกว่าเมื่อวานก็พอ': '今日は完璧じゃなくていい。昨日より少し良ければ十分', 'อย่าลืมดื่มน้ำ ร่างกายก็เป็นอุปกรณ์สำคัญนะ': '水を飲むのを忘れないでね。体も大事な道具だよ',
+    'งานที่ค้างนาน ลองแบ่งเป็นขั้นเล็ก ๆ ดู': '長く止まってる仕事は、小さく分けてみよう', 'ทักเพื่อนร่วมงานสักคำ งานจะเดินเร็วขึ้น': '仲間に一言かけると、仕事が早く進むよ',
+    'พักบ้างก็ได้ คุโระก็หลับบ่อยเหมือนกัน': '休んでもいいんだよ。クロもよく寝てるし', 'เช็กสถานีที่หน้างาน ปลอดภัยไว้ก่อนเสมอ': '現場のステーションでは、安全第一だよ',
+    'เคลียร์อีเมลสำคัญก่อนเที่ยง บ่ายจะโล่งขึ้น': '大事なメールはお昼までに片付けよう。午後が楽になるよ', 'ขอบคุณตัวเองที่ตั้งใจทำงานทุกวันนะ': '毎日がんばってる自分に、ありがとうって言おう',
+  };
+  const JA_BY = new Map(Object.entries(JA).map(([th, ja]) => [t(th), ja]));
+  const JA_FALLBACK = ['よし、がんばろう！', 'いいね！', 'すごい！'];
+
+  // เลือกเสียงอ่านของเครื่อง (แยกตามภาษา)
+  const voices = {};
+  function pickVoice(code) {
+    if (!synth) return null;
+    const vs = synth.getVoices().filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code));
+    const male = vs.find((v) => /\bmale\b|man\b|otoya|hattori|ichiro|keita|ja-jp-x-ja[cd]|ชาย|niwat|pattara/i.test(v.name + ' ' + (v.voiceURI || '')) && !/female/i.test(v.name));
+    voices[code] = { v: male || vs.find((v) => v.localService) || vs[0] || null, male: !!male };
+    return voices[code];
+  }
+  if (synth) { const re = () => { delete voices.ja; delete voices[LANG]; }; try { synth.addEventListener('voiceschanged', re); } catch (_) { synth.onvoiceschanged = re; } }
+  function tts(text, code) {
+    if (!synth || !text) return false;
+    const clean = String(text).replace(/[\p{Extended_Pictographic}‍️✓✗✕×]/gu, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return false;
+    const pv = voices[code] && voices[code].v ? voices[code] : pickVoice(code);
+    if ((!pv || !pv.v) && code === 'lo') return false;          // ไม่มีเสียงลาว: ไม่อ่านด้วยเสียงภาษาอื่น
+    try {
+      synth.cancel(); if (clipAudio) clipAudio.pause();
       const u = new SpeechSynthesisUtterance(clean);
-      u.lang = voice ? voice.lang : SPEECH_LANG;
-      if (voice) u.voice = voice;
-      // เสียงต้นฉบับคุโระ ~180 Hz (เด็กหนุ่ม) · เสียงไทยในเครื่องส่วนใหญ่เป็นเสียงผู้หญิง จึงกดให้ต่ำลง
-      u.pitch = voiceIsMale ? 1.1 : 0.82; u.rate = 1.0; u.volume = 1;
+      u.lang = pv && pv.v ? pv.v.lang : ({ ja: 'ja-JP', th: 'th-TH', en: 'en-US', lo: 'lo-LA' }[code]);
+      if (pv && pv.v) u.voice = pv.v;
+      // เสียงต้นฉบับคุโระ ~220 Hz (เสียงเด็กผู้ชายแบบอนิเมะ)
+      if (code === 'ja') { u.pitch = pv && pv.male ? 1.45 : 1.05; u.rate = 1.08; }
+      else { u.pitch = pv && pv.male ? 1.3 : 0.95; u.rate = 1.0; }
+      u.volume = 1;
       synth.speak(u);
       return true;
     } catch (_) { return false; }
   }
+  // พูดตามข้อความในกล่อง (ญี่ปุ่น หรือ ภาษาเดียวกับแอป)
+  function speak(text, ja) {
+    if (!voiceOn() || !text) return false;
+    if (vlang() === 'ja') return tts(ja || JA_BY.get(text) || rand(JA_FALLBACK), 'ja');
+    return tts(text, LANG);
+  }
+
+  // สวิตช์ในหน้าตั้งค่า
   const vbox = $('in-voice');
+  const vnote = () => { const n = $('voice-note'); if (n) n.hidden = false; };
   if (vbox) {
     vbox.checked = voiceOn();
     vbox.addEventListener('change', () => {
       try { localStorage.setItem(K_VOICE, vbox.checked ? '1' : '0'); } catch (_) {}
-      if (vbox.checked && !speak(t('สวัสดีครับ ผมคุโระ'))) { const n = $('voice-note'); if (n) n.hidden = false; }
-      if (!vbox.checked && synth) synth.cancel();
+      if (vbox.checked) { if (!(vlang() === 'ja' ? playClip('yaho') : speak(t('สวัสดีครับ ผมคุโระ')))) vnote(); }
+      else { if (synth) synth.cancel(); if (clipAudio) clipAudio.pause(); }
     });
   }
-  if (!synth || (LANG === 'lo')) { const n = $('voice-note'); if (n) n.hidden = false; }
+  document.querySelectorAll('#vlangs input[name=vlang]').forEach((r) => {
+    r.checked = r.value === vlang();
+    r.addEventListener('change', () => {
+      if (!r.checked) return;
+      try { localStorage.setItem(K_VLANG, r.value); } catch (_) {}
+      if (!voiceOn()) return;
+      if (r.value === 'ja') playClip('yaho'); else if (!speak(t('สวัสดีครับ ผมคุโระ'))) vnote();
+    });
+  });
+  if (!synth) vnote();
+
 
   function act(name, opts) {
     opts = opts || {};
     const a = ACTS[name]; if (!a) return;
     current = name; after = opts.then || null;
     setChip(a.state);
-    if (opts.say !== false) { const line = opts.text || pickLine(name, a.lines); say(line, opts.ms); if (opts.voice) speak(line); }
+    if (opts.say !== false) { const line = opts.text || pickLine(name, a.lines); say(line, opts.ms); if (opts.clip) playClip(opts.clip); else if (opts.voice) speak(line, opts.ja); }
     bop();
     if (reduce) { stage.classList.toggle('sleeping', name === 'sleep'); if (name === 'sleep') asleep = true; if (after) { const f = after; after = null; setTimeout(f, 600); } return; }
     actV.loop = false;
@@ -179,13 +250,22 @@
   // ---------- แตะตัวคุโระ ----------
   stage.setAttribute('role', 'button'); stage.setAttribute('tabindex', '0');
   stage.setAttribute('aria-label', t('แตะเพื่อเล่นกับคุโระ (กดค้างเพื่อดูคำคมประจำวัน)'));
-  let lastTap = null, taps = [], pressTimer = null, longFired = false;
+  let greeted = false, lastTap = null, taps = [], pressTimer = null, longFired = false;
   function tap() {
     poke();
     if (asleep || current === 'sleep') { FX('wake', 'medium'); return wakeUp(null, true); }
     const now = Date.now();
     taps = taps.filter((t) => now - t < 2500); taps.push(now);
     if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM), voice: true }); }
+    if (vlang() === 'ja' && voiceOn() && (!greeted || Math.random() < 0.35)) {
+      const c = greeted ? rand(['yaho', 'chibi', 'arigato', 'waku']) : 'yaho';
+      greeted = true;
+      const nm = CLIP[c].act; lastTap = nm; FX(SND[nm], 'tap');
+      act(nm, { text: CLIP[c].sub, clip: c });
+      burst(rand([['✨'], ['💜'], ['⭐', '✨']]));
+      return;
+    }
+    greeted = true;
     let name;
     if (Math.random() < 0.04 && party(t('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨'), true, 30)) name = 'grin';
     else { do { name = rand(TAP_POOL); } while (name === lastTap); }
@@ -198,7 +278,7 @@
   stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   // กดค้าง = คำคมประจำวัน
   const dayQuote = () => { const d = new Date(); const k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return QUOTES[k % QUOTES.length]; };
-  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: t('💬 คำคมวันนี้: ') + dayQuote(), ms: 7000, voice: true }); }, 650); });
+  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: t('💬 คำคมวันนี้: ') + dayQuote(), ms: 7000, voice: true, ja: JA_BY.get(dayQuote()) }); }, 650); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressTimer)));
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -216,6 +296,7 @@
     pv.hidden = false; pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
     if (!reduce) { pvV.src = src('k-party'); try { pvV.currentTime = 0; } catch (_) {} safePlay(pvV); }
     FX('party', 'party');
+    if (!quiet) playClip('waku');
     if (!quiet) burst(['🎉', '✨', '🚀', '📈']);
     clearTimeout(partyTimer);
     partyTimer = setTimeout(closeParty, reduce ? 3500 : 5500);
@@ -319,7 +400,7 @@
   // ---------- ประหยัดแบต: หยุดเล่นเมื่อออกจากแอป ----------
   document.addEventListener('visibilitychange', () => {
     if (reduce) return;
-    if (document.visibilityState === 'hidden') { idleV.pause(); actV.pause(); if (synth) synth.cancel(); }
+    if (document.visibilityState === 'hidden') { idleV.pause(); actV.pause(); if (synth) synth.cancel(); if (clipAudio) clipAudio.pause(); }
     else { safePlay(idleV); if (stage.classList.contains('acting') && !asleep) safePlay(actV); poke(); }
   });
 
