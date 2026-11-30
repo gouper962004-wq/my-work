@@ -81,6 +81,7 @@ async function loadTasks() {
     (j.data || []).forEach((t) => rows.push({
       gid: String(t.gid), name: t.name || '(ไม่มีชื่อ)', due_on: t.due_on || null, done: !!t.completed, nsub: Number(t.num_subtasks) || 0, mineDone: false, waitingOn: '', parentGid: t.parent && t.parent.gid ? String(t.parent.gid) : null, parentName: (t.parent && t.parent.name) || '',
       project: (t.projects || []).map((p) => p.name).filter(Boolean).join(' · '),
+      projs: (t.projects || []).filter((p) => p && p.gid).map((p) => ({ gid: String(p.gid), name: p.name || '' })),
       url: /^https:\/\/app\.asana\.com\//.test(t.permalink_url || '') ? t.permalink_url : null,
     }));
     const off = j.next_page && j.next_page.offset;
@@ -270,11 +271,13 @@ function renderAll() {
   set('n-nodate', count('nodate')); set('n-done', v.filter((r) => r.done).length); set('n-waiting', waiting.length);
 
   const projects = new Map();
-  open.forEach((r) => (r.project ? r.project.split(' · ') : ['(ไม่มีโปรเจกต์)']).forEach((p) => {
-    const o = projects.get(p) || { name: p, open: 0, overdue: 0, soon: 0, next: null };
+  open.forEach((r) => ((r.projs && r.projs.length) ? r.projs : [{ gid: '', name: '(ไม่มีโปรเจกต์)' }]).forEach((p) => {
+    const key = p.gid || 'none';
+    const o = projects.get(key) || { gid: p.gid, name: p.name, open: 0, overdue: 0, soon: 0, next: null, rows: [] };
     o.open++; if (r.bucket === 'overdue') o.overdue++; if (r.bucket === 'soon') o.soon++;
     if (r.days !== null && r.days >= 0 && (!o.next || r.due_on < o.next)) o.next = r.due_on;
-    projects.set(p, o);
+    o.rows.push(r);
+    projects.set(key, o);
   }));
 
   const lede = $('lede');
@@ -327,17 +330,39 @@ function renderAll() {
   pl.replaceChildren();
   if (!ready) pl.appendChild(emptyEl(state.loading ? 'กำลังโหลด…' : '—', !!state.loading));
   else if (!projects.size) pl.appendChild(emptyEl('ไม่มีงานค้าง'));
-  else Array.from(projects.values()).sort((a, b) => (b.overdue - a.overdue) || (b.soon - a.soon) || (b.open - a.open) || a.name.localeCompare(b.name)).forEach((p) => {
-    const row = el('div', 'proj-row');
-    const l = el('div'); l.append(el('div', null, p.name), el('div', 'meta', p.next ? 'ครบกำหนดถัดไป ' + fmtDate(p.next) : ''));
-    const hit = window.UT_odFind ? window.UT_odFind(p.name) : null;
-    if (hit) { const b = el('button', 'link', '📁 เปิดโฟลเดอร์งานใน OneDrive (' + hit.group + ')'); b.type = 'button'; b.addEventListener('click', () => window.UT_odJump(hit)); l.appendChild(b); }
-    const r = el('div', 'cnt');
-    r.append(el('div', null, 'ค้าง ' + p.open));
-    if (p.overdue) r.appendChild(el('span', 'pill late', 'เลย ' + p.overdue));
-    else if (p.soon) r.appendChild(el('span', 'pill soon', '14 วัน ' + p.soon));
-    row.append(l, r); pl.appendChild(row);
-  });
+  else {
+    const plist = Array.from(projects.values()).sort((a, b) => (b.overdue - a.overdue) || (b.soon - a.soon) || (b.open - a.open) || a.name.localeCompare(b.name));
+    const allP = state.expanded.has('list-projects');
+    (allP ? plist : plist.slice(0, SHOW_FIRST)).forEach((p) => {
+      // แตะแถว = เปิดดูงานของฉันในโปรเจกต์นี้ · มีปุ่มเปิดโปรเจกต์ใน Asana
+      const det = el('details', 'proj-row');
+      const key = 'p:' + (p.gid || 'none');
+      det.open = state.expanded.has(key);
+      det.addEventListener('toggle', () => { if (det.open) state.expanded.add(key); else state.expanded.delete(key); });
+      const sm = el('summary');
+      const l = el('div'); l.append(el('div', 'pname', p.name), el('div', 'meta', p.next ? 'ครบกำหนดถัดไป ' + fmtDate(p.next) : ''));
+      const r = el('div', 'cnt');
+      r.append(el('div', null, 'ค้าง ' + p.open));
+      if (p.overdue) r.appendChild(el('span', 'pill late', 'เลย ' + p.overdue));
+      else if (p.soon) r.appendChild(el('span', 'pill soon', '14 วัน ' + p.soon));
+      sm.append(l, r);
+      det.appendChild(sm);
+      const body = el('div', 'proj-body');
+      const acts = el('div', 'row');
+      if (p.gid) { const a = el('a', 'btn ghost sm', 'เปิดโปรเจกต์ใน Asana ↗'); a.href = 'https://app.asana.com/0/' + encodeURIComponent(p.gid) + '/list'; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.appendChild(a); }
+      const hit = window.UT_odFind ? window.UT_odFind(p.name) : null;
+      if (hit) { const b = el('button', 'btn ghost sm', '📁 โฟลเดอร์ใน OneDrive'); b.type = 'button'; b.addEventListener('click', () => window.UT_odJump(hit)); acts.appendChild(b); }
+      if (acts.childNodes.length) body.appendChild(acts);
+      p.rows.sort((x, y) => ((x.days ?? 1e9) - (y.days ?? 1e9)) || x.gid.localeCompare(y.gid)).forEach((t) => body.appendChild(taskEl(t)));
+      det.appendChild(body);
+      pl.appendChild(det);
+    });
+    if (plist.length > SHOW_FIRST) {
+      const b = el('button', 'btn ghost more', allP ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + plist.length + ')'); b.type = 'button';
+      b.addEventListener('click', () => { if (allP) state.expanded.delete('list-projects'); else state.expanded.add('list-projects'); renderAll(); });
+      pl.appendChild(b);
+    }
+  }
 
   $('updated').textContent = APP_VERSION + ' · ' + (state.loadedAt ? 'อัปเดต ' + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + ' น.' : '');
 }
@@ -409,7 +434,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v9';
+const APP_VERSION = 'v10';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;
