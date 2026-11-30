@@ -145,9 +145,36 @@ window.UT_odFind = (text) => {
 };
 window.UT_odJump = (hit) => {
   showTab('tab-od');
-  odOpen([{ name: 'operation 2026', id: null }, { name: hit.group, id: hit.groupId }, { name: hit.name, id: hit.id }]);
+  odOpen([{ name: 'operation 2026', id: null }, { name: hit.group, id: hit.groupId }, { name: hit.name, id: hit.id, url: hit.url }]);
   setTimeout(() => { const t = $('od-explorer'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 };
+
+
+// ---------- เปิดในแอป OneDrive / Office แทนเบราว์เซอร์ ----------
+// iPhone: เปิดโฟลเดอร์ตรง ๆ ในแอป OneDrive ไม่ได้ (Microsoft ไม่รองรับ) → เปิดแอปที่หน้า Files
+//         ไฟล์ Word / Excel / PowerPoint เปิดในแอป Office ได้โดยตรง
+// Android: ส่งลิงก์ให้แอป OneDrive เปิด (ถ้าไม่มีแอป จะเปิดในเบราว์เซอร์แทน)
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const OFFICE_APP = { doc: 'ms-word', docx: 'ms-word', xls: 'ms-excel', xlsx: 'ms-excel', csv: 'ms-excel', ppt: 'ms-powerpoint', pptx: 'ms-powerpoint' };
+const OD_WEB_ROOT = 'https://uniqtek-my.sharepoint.com/personal/admin_unt_uniqtek_onmicrosoft_com/Documents/Main%20Department/Operation/operation%202026';
+function androidIntent(url) {
+  const u = new URL(url);
+  return 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.microsoft.skydrive;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+}
+function openInOneDrive(url, name, isFolder) {
+  if (!/^https:\/\//.test(url || '')) return;
+  const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+  if (IS_IOS && !isFolder && OFFICE_APP[ext]) { location.href = OFFICE_APP[ext] + ':ofv|u|' + url; return; }
+  if (IS_ANDROID) { location.href = androidIntent(url); return; }
+  if (IS_IOS && isFolder) { location.href = 'ms-onedrive://files'; return; }
+  window.open(url, '_blank', 'noopener');
+}
+function openOneDriveApp() {
+  if (IS_ANDROID) location.href = androidIntent(OD_WEB_ROOT);
+  else if (IS_IOS) location.href = 'ms-onedrive://files';
+  else window.open(OD_WEB_ROOT, '_blank', 'noopener');
+}
 
 // ---------- แสดงผล ----------
 const odSize = (b) => !b ? '' : b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(2) + ' GB';
@@ -171,6 +198,10 @@ function odRender() {
     out.addEventListener('click', () => { store.del(K_MSTOK); od.items = []; od.index = null; od.me = null; odRender(); odRenderIndex(); toast('ออกจากระบบ Microsoft ในแอปแล้ว'); });
     st.append(who, out);
   }
+  const appBtn = el('button', 'btn ghost', IS_IOS ? 'เปิดแอป OneDrive' : IS_ANDROID ? 'เปิด operation 2026 ในแอป OneDrive' : 'เปิด operation 2026 ในเว็บ OneDrive ↗');
+  appBtn.type = 'button'; appBtn.addEventListener('click', openOneDriveApp);
+  st.appendChild(appBtn);
+  if (IS_IOS) st.appendChild(el('p', 'meta', 'iPhone เปิดแอป OneDrive ได้ที่หน้า Files เท่านั้น — เพิ่มทางลัด operation 2026 ไว้ใน My files แล้วจะแตะเข้าได้ทันที'));
   if (od.error) st.appendChild(el('p', 'msg', od.error));
 
   const exp = $('od-explorer');
@@ -191,17 +222,17 @@ function odRender() {
     const row = el('button', 'od-row'); row.type = 'button';
     row.append(el('span', 'od-ic', x.folder ? '📁' : odIcon(x.name)), el('span', 'od-name', x.name), el('span', 'meta', x.folder ? (x.count != null ? x.count + ' รายการ' : 'โฟลเดอร์') : odSize(x.size)));
     row.addEventListener('click', () => {
-      if (x.folder) odOpen(od.crumbs.concat([{ name: x.name, id: x.id }]));
-      else if (x.url) window.open(x.url, '_blank', 'noopener');
+      if (x.folder) odOpen(od.crumbs.concat([{ name: x.name, id: x.id, url: x.url }]));
+      else if (x.url) openInOneDrive(x.url, x.name, false);
     });
     box.appendChild(row);
   });
   if (od.crumbs.length) {
     const cur = od.crumbs[od.crumbs.length - 1];
-    if (!cur.id) {
-      const a = el('a', 'meta', 'เปิด operation 2026 ในเว็บ OneDrive ↗');
-      a.href = 'https://uniqtek-my.sharepoint.com/personal/admin_unt_uniqtek_onmicrosoft_com/Documents/Main%20Department/Operation/operation%202026';
-      a.target = '_blank'; a.rel = 'noopener noreferrer'; box.appendChild(a);
+    const folderUrl = cur.id ? (cur.url || null) : OD_WEB_ROOT;
+    if (folderUrl) {
+      const b = el('button', 'link', IS_IOS ? 'เปิดแอป OneDrive' : 'เปิดโฟลเดอร์นี้ในแอป OneDrive');
+      b.type = 'button'; b.addEventListener('click', () => openInOneDrive(folderUrl, cur.name, true)); box.appendChild(b);
     }
   }
 }
