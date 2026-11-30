@@ -457,7 +457,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v15';
+const APP_VERSION = 'v16';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;

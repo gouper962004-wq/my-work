@@ -19,13 +19,10 @@
 <body>
 <div class="ut">
   <header class="hero">
-    <div class="kuro kuro-rig" role="img" aria-label="คุโระ ตัวละครประจำแอป">
-      <img class="kr kr-base" src="img/kuro-rig-base.png?v=15" alt="">
-      <div class="kr kr-head"><img class="kr" src="img/kuro-rig-head.png?v=15" alt=""><img class="kr kr-skin" src="img/kuro-rig-skin.png?v=15" alt=""><img class="kr kr-eyeo" src="img/kuro-rig-eyeo.png?v=15" alt=""></div>
-      <img class="kr kr-lines" src="img/kuro-rig-lines.png?v=15" alt="">
-      <img class="kr kr-z kr-z1" src="img/kuro-rig-z1.png?v=15" alt="">
-      <img class="kr kr-z kr-z2" src="img/kuro-rig-z2.png?v=15" alt="">
-      <img class="kr kr-z kr-z3" src="img/kuro-rig-z3.png?v=15" alt="">
+    <div class="kuro kstage" id="kstage">
+      <video class="kv" id="kv-idle" src="img/k/k-idle.mp4?v=16" poster="img/k/k-idle.jpg?v=16" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <video class="kv kv-act" id="kv-act" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+      <span class="kstate" id="kstate">กำลังทำงาน</span>
     </div>
     <div class="hero-txt">
       <span class="bubble" id="hello">…ยินดีต้อนรับกลับมา งานวันนี้รออยู่แล้ว</span>
@@ -185,7 +182,7 @@
   </form>
 </dialog>
 
-<div class="kload" id="kload" role="status" aria-live="polite" hidden><img src="img/kuro-working.png" alt=""><span>คุโระกำลังโหลดข้อมูล…</span></div>
+<div class="kload" id="kload" role="status" aria-live="polite" hidden><video src="img/k/k-idle.mp4?v=16" poster="img/k/k-idle.jpg?v=16" muted autoplay loop playsinline preload="none" aria-hidden="true"></video><span>คุโระกำลังโหลดข้อมูล…</span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <button class="totop" id="totop" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน" hidden>↑</button>
 
@@ -193,6 +190,11 @@
 <script src="team.js"></script>
 <script src="stations.js"></script>
 <script src="onedrive.js"></script>
+<div class="kparty" id="kparty" hidden role="status" aria-live="polite">
+  <video id="kv-party" muted playsinline preload="none" poster="img/k/k-party.jpg?v=16" aria-hidden="true"></video>
+  <p id="kparty-text"></p>
+  <span class="kparty-x">แตะเพื่อปิด</span>
+</div>
 <script src="kuro.js"></script>
 </body>
 </html>

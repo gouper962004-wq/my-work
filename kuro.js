@@ -1,59 +1,110 @@
 'use strict';
 // =============================================================
-//  คุโระ: ท่าทางเมื่อแตะตัวละคร และเมื่อติ๊กปิดงาน
+//  คุโระ (วิดีโอ): ท่าว่าง ๆ วนอยู่ แตะแล้วเล่นท่าสุ่ม + พูด
+//  ไฟล์นี้อ่านแค่ตัวเลขที่แสดงบนหน้าจอ ไม่แตะข้อมูล Asana
 // =============================================================
 (() => {
   const hero = document.querySelector('.hero');
-  const img = document.querySelector('.hero .kuro');
+  const stage = $('kstage');
+  const idleV = $('kv-idle');
+  const actV = $('kv-act');
+  const chip = $('kstate');
   const bubble = $('hello');
-  if (!hero || !img || !bubble) return;
-  let resting = bubble.textContent;
+  if (!hero || !stage || !idleV || !actV || !bubble) return;
 
-  const TAP = [
-    { anim: 'k-jump', say: 'ว้าย! ตกใจหมด… ตื่นแล้ว ๆ', fx: ['❗', '💦'] },
-    { anim: 'k-shake', say: 'ง่วงจัง… ขอพักอีก 5 นาทีนะ', fx: ['💤', '💤', '😪'] },
-    { anim: 'k-wiggle', say: 'อย่าจิ้มสิ… กำลังเช็กงานให้อยู่', fx: ['💢', '✨'] },
-    { anim: 'k-stretch', say: 'ยืดเส้นยืดสายหน่อย… ลุยงานต่อ!', fx: ['✨', '💪'] },
-    { anim: 'k-spin', say: 'งานเยอะจัง… แต่เราทำได้!', fx: ['📋', '✨', '⭐'] },
-    { anim: 'k-jump', say: 'สู้ ๆ นะ วันนี้ก็ทำดีแล้ว', fx: ['💜', '✨'] },
-  ];
-  const DONE = ['เยี่ยม! ปิดไปอีก 1 งาน ✓', 'เก่งมาก! งานลดลงแล้ว', 'อีกนิดเดียว สู้ ๆ!', 'ปิดงานได้สวย ✨', 'เย้! เคลียร์ไปอีกอัน'];
-  const UNDO = 'อ้าว… เปิดงานนี้ใหม่เหรอ';
+  const V = 'v=16';
+  const src = (n) => 'img/k/' + n + '.mp4?' + V;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = -1, sayTimer = null, animTimer = null, wakeTimer = null;
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  const lastSaid = new Map();
+  const pickLine = (key, arr) => { let s; do { s = rand(arr); } while (arr.length > 1 && s === lastSaid.get(key)); lastSaid.set(key, s); return s; };
 
-  const pick = (arr, avoid) => { let i; do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === avoid); return i; };
+  // ---------- ท่าทางทั้งหมด ----------
+  const ACTS = {
+    think: { state: 'กำลังคิด', lines: ['อืม… งานไหนก่อนดีนะ', 'เดี๋ยวนะ… คิดออกแล้ว!', 'ขอเช็กอีกรอบก่อนนะ', 'อ๊ะ! นึกขึ้นได้ว่ามีงานต้องตาม'] },
+    smile: { state: 'อารมณ์ดี', lines: ['กราฟขึ้นแล้ว ดีใจจัง', 'วันนี้ไปได้สวยนะ', 'ทำงานด้วยกันสนุกดี', 'ยิ้มหน่อย งานจะได้เบาลง 😊'] },
+    yawn: { state: 'ง่วงนิดหน่อย', lines: ['หาววว… ขอกาแฟสักแก้ว ☕', 'ง่วงจัง แต่ยังไหวอยู่', 'พักสายตาสักนิดนะ', 'ลุกไปยืดเส้นหน่อยไหม?'] },
+    ponder: { state: 'ใช้ความคิด', lines: ['เอกสารนี้ถึงไหนแล้วน้า…', 'ลองดูงานที่ใกล้กำหนดก่อนดีไหม', 'คิดอยู่ว่าสถานีไหนต้องไปเช็ก', 'ถ้าค้างนานไป ลองทักเจ้าของงานดูนะ'] },
+    grin: { state: 'ดีใจ', lines: ['เยี่ยมไปเลย! 😁', 'แบบนี้แหละ เก่งมาก', 'ฮี่ ๆ งานลดลงแล้ว', 'สู้ต่อ! อีกนิดเดียว'] },
+    blink: { state: 'ทำงาน', lines: ['ว่าไง มีอะไรให้ช่วยไหม?', 'อยู่ตรงนี้นะ ไม่ได้หลับ (มั้ง)', 'แตะอีกทีสิ มีท่าอื่นด้วยนะ', 'กำลังดูงานให้อยู่เลย'] },
+    sleep: { state: 'หลับอยู่ 💤', lines: ['Zzz… (แตะเพื่อปลุกคุโระ)'] },
+    wake: { state: 'เพิ่งตื่น', lines: ['ห๊ะ! ไม่ได้หลับนะ แค่พักสายตา', 'ตื่นแล้ว ๆ ลุยงานต่อ!', 'อ้าว… หลับไปตอนไหนเนี่ย', 'ขอบคุณที่ปลุกนะ 😅'] },
+  };
+  const TAP_POOL = ['think', 'smile', 'yawn', 'ponder', 'grin', 'blink'];
+  const DONE = ['เยี่ยม! ปิดไปอีก 1 งาน ✓', 'เก่งมาก! งานลดลงแล้ว', 'อีกนิดเดียว สู้ ๆ!', 'ปิดงานได้สวย ✨', 'เย้! เคลียร์ไปอีกอัน', 'ติ๊กแล้วรู้สึกดีใช่ไหมล่ะ 😁'];
+  const UNDO = ['อ้าว… เปิดงานนี้ใหม่เหรอ', 'ไม่เป็นไร กลับมาทำต่อได้', 'โอเค งานนี้กลับมาอยู่ในรายการแล้ว'];
+  const SPAM = ['พอแล้ว ๆ จิ้มรัวแบบนี้ ทำงานไม่ได้นะ 😵', 'ใจเย็น ๆ คุโระเวียนหัวแล้ว 🌀', 'ฮ่า ๆ จั๊กจี้นะ!'];
+  const TAB = {
+    'tab-mine': ['มาดูงานของเรากัน', 'เริ่มจากงานเลยกำหนดก่อนนะ'],
+    'tab-team': ['มาดูทีมกันหน่อย', 'โปรเจกต์ไหนเสี่ยง จะขึ้นสีแดงนะ'],
+    'tab-stations': ['เช็กสถานีวันนี้หรือยัง?', 'สถานีไหนมีปัญหา กดเปลี่ยนสถานะได้เลย'],
+    'tab-od': ['ไฟล์งานอยู่ตรงนี้', 'กดแล้วเปิดในแอป OneDrive ได้เลย'],
+  };
+  const QUOTES = [
+    'งานใหญ่ทุกงาน เริ่มจากติ๊กงานเล็กงานแรก',
+    'ทำทีละอย่าง ดีกว่าทำทุกอย่างพร้อมกันครึ่ง ๆ',
+    'วันนี้ไม่ต้องสมบูรณ์แบบ แค่ดีกว่าเมื่อวานก็พอ',
+    'อย่าลืมดื่มน้ำ ร่างกายก็เป็นอุปกรณ์สำคัญนะ',
+    'งานที่ค้างนาน ลองแบ่งเป็นขั้นเล็ก ๆ ดู',
+    'ทักเพื่อนร่วมงานสักคำ งานจะเดินเร็วขึ้น',
+    'พักบ้างก็ได้ คุโระก็หลับบ่อยเหมือนกัน',
+    'เช็กสถานีที่หน้างาน ปลอดภัยไว้ก่อนเสมอ',
+    'เคลียร์อีเมลสำคัญก่อนเที่ยง บ่ายจะโล่งขึ้น',
+    'ขอบคุณตัวเองที่ตั้งใจทำงานทุกวันนะ',
+  ];
 
-  function say(text) {
+  // ---------- คำพูด ----------
+  let resting = bubble.textContent, sayTimer = null, ownWrite = false;
+  function say(text, ms) {
     if (!sayTimer) resting = bubble.textContent;
-    bubble.textContent = text;
+    ownWrite = true; bubble.textContent = text; ownWrite = false;
     bubble.classList.remove('k-pop'); void bubble.offsetWidth; bubble.classList.add('k-pop');
     clearTimeout(sayTimer);
-    sayTimer = setTimeout(() => { bubble.textContent = resting; sayTimer = null; }, 3500);
+    sayTimer = setTimeout(() => { ownWrite = true; bubble.textContent = resting; ownWrite = false; sayTimer = null; }, ms || 4000);
   }
-  function play(anim) {
-    if (reduce) return;
-    img.classList.remove('k-jump', 'k-shake', 'k-wiggle', 'k-stretch', 'k-spin', 'k-cheer');
-    void img.offsetWidth;
-    img.classList.add(anim);
-    clearTimeout(animTimer);
-    animTimer = setTimeout(() => img.classList.remove(anim), 1100);
+  function setRest(text) { resting = text; if (!sayTimer) { ownWrite = true; bubble.textContent = text; ownWrite = false; } }
+  function setChip(text) { if (chip) chip.textContent = text; }
+
+  // ---------- เล่นวิดีโอ ----------
+  let current = null, asleep = false, after = null;
+  const safePlay = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  if (!reduce) safePlay(idleV); else { idleV.removeAttribute('autoplay'); idleV.pause(); }
+
+  function act(name, opts) {
+    opts = opts || {};
+    const a = ACTS[name]; if (!a) return;
+    current = name; after = opts.then || null;
+    setChip(a.state);
+    if (opts.say !== false) say(opts.text || pickLine(name, a.lines), opts.ms);
+    bop();
+    if (reduce) { stage.classList.toggle('sleeping', name === 'sleep'); if (name === 'sleep') asleep = true; if (after) { const f = after; after = null; setTimeout(f, 600); } return; }
+    actV.loop = false;
+    const want = src('k-' + name);
+    if (!actV.src.endsWith(want)) { stage.classList.remove('acting'); actV.src = want; }
+    try { actV.currentTime = 0; } catch (_) {}
+    safePlay(actV);
   }
-  // ตื่น: เงยหน้า ลืมตา ตัว Z หายไปสักพัก แล้วค่อยกลับไปสัปหงกใหม่
-  function wake(ms) {
+  actV.addEventListener('playing', () => stage.classList.add('acting'));
+  actV.addEventListener('ended', () => {
+    if (current === 'sleep') { asleep = true; stage.classList.add('sleeping'); return; } // ค้างเฟรมสุดท้าย (หลับ)
+    stage.classList.remove('acting');
+    setChip('กำลังทำงาน');
+    current = null;
+    if (after) { const f = after; after = null; f(); }
+  });
+  actV.addEventListener('error', () => { stage.classList.remove('acting'); current = null; });
+
+  function bop() {
     if (reduce) return;
-    img.classList.remove('awake'); void img.offsetWidth; img.classList.add('awake');
-    clearTimeout(wakeTimer);
-    wakeTimer = setTimeout(() => img.classList.remove('awake'), ms || 3200);
+    stage.classList.remove('k-bop'); void stage.offsetWidth; stage.classList.add('k-bop');
   }
   function burst(emojis) {
     if (reduce) return;
-    const r = img.getBoundingClientRect(), h = hero.getBoundingClientRect();
+    const r = stage.getBoundingClientRect(), h = hero.getBoundingClientRect();
     emojis.forEach((e, i) => {
       const s = el('span', 'k-fx', e);
-      const x = r.left - h.left + r.width * (0.3 + Math.random() * 0.5);
-      const y = r.top - h.top + r.height * (0.15 + Math.random() * 0.3);
-      s.style.setProperty('left', x + 'px'); s.style.setProperty('top', y + 'px');
+      s.style.setProperty('left', (r.left - h.left + r.width * (0.25 + Math.random() * 0.55)) + 'px');
+      s.style.setProperty('top', (r.top - h.top + r.height * (0.1 + Math.random() * 0.3)) + 'px');
       s.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
       s.style.setProperty('animation-delay', (i * 90) + 'ms');
       hero.appendChild(s);
@@ -61,40 +112,170 @@
     });
   }
 
-  // แตะที่ตัวคุโระ
-  img.setAttribute('role', 'button'); img.setAttribute('tabindex', '0');
-  img.setAttribute('aria-label', 'แตะเพื่อคุยกับคุโระ');
-  const tap = () => { last = pick(TAP, last); const t = TAP[last]; wake(); play(t.anim); burst(t.fx); say(t.say); };
-  img.addEventListener('click', tap);
-  img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
+  // ---------- หลับเมื่อไม่มีใครแตะนาน ๆ ----------
+  const SLEEP_AFTER = 50000;
+  let idleTimer = null;
+  function poke() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (document.visibilityState !== 'visible' || current || asleep) return poke();
+      if (hero.getBoundingClientRect().bottom < 40) return poke();
+      act('sleep', { ms: 999999 });
+    }, SLEEP_AFTER);
+  }
+  function wakeUp(then) {
+    asleep = false; stage.classList.remove('sleeping');
+    act('wake', { then });
+  }
+  ['scroll', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { if (!asleep) poke(); }, { passive: true }));
+  poke();
 
-  // คุโระตัวเล็กเด้งที่มุมจอ (ตอนเลื่อนลงไปจนไม่เห็นหัวแอป)
+  // ---------- แตะตัวคุโระ ----------
+  stage.setAttribute('role', 'button'); stage.setAttribute('tabindex', '0');
+  stage.setAttribute('aria-label', 'แตะเพื่อเล่นกับคุโระ (กดค้างเพื่อดูคำคมประจำวัน)');
+  let lastTap = null, taps = [], pressTimer = null, longFired = false;
+  function tap() {
+    poke();
+    if (asleep || current === 'sleep') return wakeUp();
+    const now = Date.now();
+    taps = taps.filter((t) => now - t < 2500); taps.push(now);
+    if (taps.length >= 5) { taps = []; burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
+    let name;
+    if (Math.random() < 0.1) { party('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨', true); name = 'grin'; }
+    else { do { name = rand(TAP_POOL); } while (name === lastTap); }
+    lastTap = name;
+    act(name);
+    burst(rand([['✨'], ['💜'], ['❓', '💭'], ['☕'], ['⭐', '✨'], ['💪']]));
+  }
+  stage.addEventListener('click', () => { if (longFired) { longFired = false; return; } tap(); });
+  stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
+  // กดค้าง = คำคมประจำวัน
+  const dayQuote = () => { const d = new Date(); const k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return QUOTES[k % QUOTES.length]; };
+  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: '💬 คำคมวันนี้: ' + dayQuote(), ms: 7000 }); }, 650); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressTimer)));
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // ---------- ฉลองใหญ่ (วิดีโอพลังข้อมูล) ----------
+  const pv = $('kparty'), pvV = $('kv-party'), pvT = $('kparty-text');
+  let partyTimer = null;
+  function party(text, quiet) {
+    if (!pv || !pvV) return;
+    pvT.textContent = text;
+    pv.hidden = false; pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
+    if (!reduce) { pvV.src = src('k-party'); try { pvV.currentTime = 0; } catch (_) {} safePlay(pvV); }
+    if (!quiet) burst(['🎉', '✨', '🚀', '📈']);
+    clearTimeout(partyTimer);
+    partyTimer = setTimeout(closeParty, reduce ? 3500 : 7400);
+  }
+  function closeParty() { if (!pv) return; pv.classList.remove('show'); pv.hidden = true; if (pvV) pvV.pause(); clearTimeout(partyTimer); }
+  if (pv) pv.addEventListener('click', closeParty);
+
+  // ---------- คุโระตัวเล็กมุมจอ (ตอนเลื่อนลงไปจนไม่เห็นหัวแอป) ----------
   const pop = el('div', 'k-popup'); pop.hidden = true;
-  const pimg = el('img'); pimg.src = 'img/kuro-team.png'; pimg.alt = '';
+  const pvid = document.createElement('video');
+  pvid.muted = true; pvid.playsInline = true; pvid.setAttribute('playsinline', ''); pvid.setAttribute('muted', ''); pvid.preload = 'none';
+  pvid.poster = 'img/k/k-idle.jpg?' + V;
   const ptxt = el('span');
-  pop.append(pimg, ptxt);
-  document.body.appendChild(pop);
+  pop.append(pvid, ptxt); document.body.appendChild(pop);
   let popTimer = null;
   function popUp(text, happy) {
     ptxt.textContent = text;
-    pimg.src = happy ? 'img/kuro-team.png' : 'img/kuro-mine.png';
-    pop.hidden = false;
-    pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
+    pop.hidden = false; pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
+    if (!reduce) { pvid.src = src(happy ? 'k-grin' : 'k-ponder'); safePlay(pvid); }
     clearTimeout(popTimer);
-    popTimer = setTimeout(() => { pop.classList.remove('show'); pop.hidden = true; }, 2200);
+    popTimer = setTimeout(() => { pop.classList.remove('show'); pop.hidden = true; pvid.pause(); }, 2600);
   }
 
-  // ติ๊กปิดงาน / เปิดงานใหม่
+  // ---------- ติ๊กปิดงาน / เปิดงานใหม่ ----------
+  let ticks = 0;
   document.addEventListener('ut-tick', (e) => {
+    poke();
     const done = !!(e.detail && e.detail.completed);
     const heroVisible = hero.getBoundingClientRect().bottom > 40;
     if (done) {
-      const text = DONE[Math.floor(Math.random() * DONE.length)];
-      if (heroVisible) { wake(4000); play('k-cheer'); burst(['🎉', '✨', '✓']); say(text); }
-      else popUp(text, true);
+      ticks++;
+      const text = ticks % 5 === 0 ? 'ปิดไปแล้ว ' + ticks + ' งานรอบนี้! สุดยอด 🔥' : rand(DONE);
+      if (ticks % 5 === 0) party(text);
+      if (heroVisible) {
+        const go = () => { act('grin', { text }); burst(['🎉', '✨', '✓']); };
+        if (asleep) wakeUp(go); else go();
+      } else popUp(text, true);
     } else {
-      if (heroVisible) { wake(); play('k-shake'); say(UNDO); }
-      else popUp(UNDO, false);
+      const text = rand(UNDO);
+      if (heroVisible) act('ponder', { text }); else popUp(text, false);
     }
   });
+
+  // ---------- สลับแท็บ / กดรีเฟรช ----------
+  document.addEventListener('ut-tab', (e) => {
+    const lines = TAB[e.detail]; if (!lines) return;
+    poke(); if (asleep) return wakeUp(() => say(rand(lines)));
+    say(rand(lines), 3000);
+  });
+  let refreshing = false;
+  document.addEventListener('ut-refresh', () => {
+    poke(); refreshing = true;
+    if (asleep) wakeUp(() => act('think', { text: 'กำลังดึงงานล่าสุดจาก Asana…' }));
+    else act('think', { text: 'กำลังดึงงานล่าสุดจาก Asana…' });
+  });
+
+  // ---------- สรุปงานหลังโหลดเสร็จ (อ่านตัวเลขบนการ์ดเท่านั้น) ----------
+  const num = (id) => { const n = $(id); const v = n ? parseInt(n.textContent, 10) : NaN; return isNaN(v) ? null : v; };
+  let prevOver = null, sumTimer = null, firstSummary = true;
+  function summary() {
+    const over = num('n-overdue'), soon = num('n-soon');
+    if (over === null) return;
+    let text, name;
+    if (prevOver !== null && prevOver > 0 && over === 0) {
+      party('เคลียร์งานเลยกำหนดหมดแล้ว! 🎉');
+      text = 'ไม่มีงานเลยกำหนดแล้ว เก่งที่สุด!'; name = 'grin';
+    } else if (firstSummary || refreshing) {
+      if (over === 0) { text = 'ไม่มีงานเลยกำหนดเลย เยี่ยมมาก ✨' + (soon ? ' · ใกล้กำหนด ' + soon + ' งาน' : ''); name = 'smile'; }
+      else if (over <= 3) { text = 'มีงานเลยกำหนด ' + over + ' งาน ค่อย ๆ เคลียร์นะ'; name = 'ponder'; }
+      else { text = 'งานเลยกำหนด ' + over + ' งาน… หายใจลึก ๆ แล้วเริ่มทีละงาน'; name = 'yawn'; }
+    }
+    prevOver = over; firstSummary = false; refreshing = false;
+    if (text && !asleep) act(name, { text, ms: 5000 });
+  }
+  const ov = $('n-overdue');
+  if (ov) new MutationObserver(() => { clearTimeout(sumTimer); sumTimer = setTimeout(summary, 700); })
+    .observe(ov, { childList: true, characterData: true, subtree: true });
+
+  // ---------- คำทักทายตามเวลา ----------
+  function greeting(name) {
+    const d = new Date(), h = d.getHours(), wd = d.getDay();
+    const who = name ? ' ' + name : '';
+    if (wd === 1 && h < 12) return 'วันจันทร์แล้ว' + who + ' เริ่มสัปดาห์ใหม่กัน 💪';
+    if (wd === 5 && h >= 15) return 'ศุกร์บ่ายแล้ว' + who + ' อีกนิดเดียวก็หยุด 🎉';
+    if (wd === 0 || wd === 6) return 'วันหยุดยังมาเช็กงาน' + who + ' ขยันจริง ๆ';
+    if (h >= 5 && h < 11) return 'อรุณสวัสดิ์' + who + ' ☀️ งานวันนี้รออยู่แล้ว';
+    if (h >= 11 && h < 13) return 'ใกล้เที่ยงแล้ว' + who + ' อย่าลืมกินข้าวนะ 🍜';
+    if (h >= 13 && h < 17) return 'บ่ายแล้ว' + who + ' สู้ต่ออีกนิด ☕';
+    if (h >= 17 && h < 22) return 'เย็นแล้ว' + who + ' ปิดงานให้เรียบร้อยแล้วไปพักนะ';
+    return 'ดึกแล้วนะ' + who + ' 🌙 พักผ่อนบ้างนะ';
+  }
+  function applyGreeting() {
+    const m = /สวัสดี\s+(.+?)\s+งาน/.exec(bubble.textContent);
+    setRest(greeting(m ? m[1] : ''));
+  }
+  new MutationObserver(() => { if (!ownWrite && /สวัสดี/.test(bubble.textContent)) applyGreeting(); })
+    .observe(bubble, { childList: true, characterData: true, subtree: true });
+  applyGreeting();
+  const hr = new Date().getHours();
+  if (hr >= 22 || hr < 5) setTimeout(() => { if (!current) act('yawn', { text: 'ดึกแล้ว… ทำเสร็จแล้วรีบไปนอนนะ 🌙' }); }, 7000);
+
+  // ---------- ประหยัดแบต: หยุดเล่นเมื่อออกจากแอป ----------
+  document.addEventListener('visibilitychange', () => {
+    if (reduce) return;
+    if (document.visibilityState === 'hidden') { idleV.pause(); actV.pause(); }
+    else { safePlay(idleV); if (stage.classList.contains('acting') && !asleep) safePlay(actV); poke(); }
+  });
+
+  // ---------- โหลดคลิปล่วงหน้าเงียบ ๆ ให้แตะแล้วเล่นทันที ----------
+  if (!reduce) {
+    const warm = () => ['k-think', 'k-smile', 'k-yawn', 'k-ponder', 'k-grin', 'k-blink', 'k-sleep', 'k-wake'].forEach((n) => {
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'video'; l.href = src(n); document.head.appendChild(l);
+    });
+    (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(warm);
+  }
 })();
