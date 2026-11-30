@@ -306,32 +306,43 @@ function renderAll() {
   fillList('list-upcoming', openP.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), 'ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า');
   fillList('list-nodate', openP.filter((r) => r.bucket === 'nodate'), 'ทุกงานมีวันครบกำหนดแล้ว');
   fillList('list-later', openP.filter((r) => r.bucket === 'later').sort(byDays), 'ไม่มีงานที่ครบกำหนดหลัง 30 วัน');
-  // ติดตามเอกสาร: เอกสารที่ยังเดินเรื่องอยู่ (ไม่ซ้ำ) — ขั้นที่รอคุณขึ้นก่อน
+  // ติดตามเอกสาร: แบ่ง 3 กลุ่ม — กำลังดำเนินการ / ถูกตีกลับ (พับเก็บได้) / ผ่านครบแล้ว (พับเก็บได้)
   const me = store.get(K_ME);
-  const docs = Array.from(state.docs.values()).filter((d) => !d.completed && d.steps.length);
-  set('n-docs', docs.length);
-  const dl = $('list-docs');
-  dl.replaceChildren();
-  if (!ready) dl.appendChild(emptyEl(state.loading ? 'กำลังโหลด…' : '—', !!state.loading));
-  else if (!docs.length) dl.appendChild(emptyEl(state.subLoading ? 'กำลังเช็กเส้นทางเอกสาร…' : 'ไม่มีเอกสารที่กำลังเดินเรื่อง', state.subLoading));
-  else {
-    const sorted = docs.sort((a, b) => ((b.current && b.current.whoGid === me) - (a.current && a.current.whoGid === me)) || (a.passed / (a.steps.length || 1)) - (b.passed / (b.steps.length || 1)) || a.name.localeCompare(b.name));
-    const all = state.expanded.has('list-docs');
-    (all ? sorted : sorted.slice(0, SHOW_FIRST)).forEach((d) => {
-      const row = el('div', 'doc-row' + (d.current && d.current.whoGid === me ? ' mine' : ''));
-      const nm = el('div', 'tname');
-      if (d.url) { const a = el('a', null, d.name); a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; nm.appendChild(a); } else nm.textContent = d.name;
-      row.appendChild(nm);
-      if (d.current && d.current.whoGid === me) row.appendChild(el('div', 'waitnote late-t', '⚠ ขั้นนี้รอคุณอยู่'));
-      row.appendChild(trailEl(d));
-      dl.appendChild(row);
-    });
-    if (sorted.length > SHOW_FIRST) {
-      const b = el('button', 'btn ghost more', all ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + sorted.length + ')'); b.type = 'button';
-      b.addEventListener('click', () => { if (all) state.expanded.delete('list-docs'); else state.expanded.add('list-docs'); renderAll(); });
-      dl.appendChild(b);
+  const allDocs = Array.from(state.docs.values()).filter((d) => d.steps.length);
+  const isRejected = (d) => !d.completed && d.steps.some((s) => s.rejected);
+  const isPassed = (d) => d.completed || !d.current || /^(done|completed?|finish(ed)?|close[d]?|เสร็จ|ສຳເລັດ)\b/i.test(d.current.name);
+  const rejected = allDocs.filter(isRejected);
+  const passedDocs = allDocs.filter((d) => !isRejected(d) && isPassed(d));
+  const inProg = allDocs.filter((d) => !isRejected(d) && !isPassed(d));
+  set('n-docs', inProg.length);
+  const docRow = (d) => {
+    const row = el('div', 'doc-row' + (d.current && d.current.whoGid === me && !d.completed ? ' mine' : ''));
+    const nm = el('div', 'tname');
+    if (d.url) { const a = el('a', null, d.name); a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; nm.appendChild(a); } else nm.textContent = d.name;
+    row.appendChild(nm);
+    if (d.current && d.current.whoGid === me && !d.completed) row.appendChild(el('div', 'waitnote late-t', '⚠ ขั้นนี้รอคุณอยู่'));
+    row.appendChild(trailEl(d));
+    return row;
+  };
+  const fillDocs = (box, list, key, emptyText) => {
+    box.replaceChildren();
+    if (!ready) { box.appendChild(emptyEl(state.loading ? 'กำลังโหลด…' : '—', !!state.loading)); return; }
+    if (!list.length) { box.appendChild(emptyEl(state.subLoading ? 'กำลังเช็กเส้นทางเอกสาร…' : emptyText, state.subLoading)); return; }
+    const all = state.expanded.has(key);
+    (all ? list : list.slice(0, SHOW_FIRST)).forEach((d) => box.appendChild(docRow(d)));
+    if (list.length > SHOW_FIRST) {
+      const b = el('button', 'btn ghost more', all ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + list.length + ')'); b.type = 'button';
+      b.addEventListener('click', () => { if (all) state.expanded.delete(key); else state.expanded.add(key); renderAll(); });
+      box.appendChild(b);
     }
-  }
+  };
+  const mineFirst = (a, b) => ((b.current && b.current.whoGid === me) - (a.current && a.current.whoGid === me)) || (a.passed / (a.steps.length || 1)) - (b.passed / (b.steps.length || 1)) || a.name.localeCompare(b.name);
+  fillDocs($('list-docs'), inProg.sort(mineFirst), 'list-docs', 'ไม่มีเอกสารที่กำลังเดินเรื่อง');
+  fillDocs($('list-docs-rej'), rejected.sort(mineFirst), 'list-docs-rej', 'ไม่มีเอกสารที่ถูกตีกลับ');
+  fillDocs($('list-docs-done'), passedDocs.sort((a, b) => a.name.localeCompare(b.name)), 'list-docs-done', 'ยังไม่มีเอกสารที่ผ่านครบ');
+  $('n-docs-rej').textContent = ready ? String(rejected.length) : '—';
+  $('n-docs-done').textContent = ready ? String(passedDocs.length) : '—';
+  $('box-docs-rej').classList.toggle('has', rejected.length > 0);
 
   fillList('list-waiting', waiting.sort((a, b) => ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.gid.localeCompare(b.gid)), state.subLoading ? 'กำลังเช็กงานย่อย…' : 'ไม่มีงานที่รอคนอื่น');
   fillList('list-done', v.filter((r) => placed(r)).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), 'ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา');
@@ -445,7 +456,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v11';
+const APP_VERSION = 'v12';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;
@@ -456,6 +467,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => { /* ไม่เป็นไร แอปยังใช้ได้ */ });
 }
+
+// กล่องพับเก็บ (เอกสารถูกตีกลับ / ผ่านครบแล้ว): จำว่าเปิดหรือปิดไว้
+['box-docs-rej', 'box-docs-done'].forEach((id) => {
+  const d = $(id);
+  d.open = store.get('ut_open_' + id) === '1';
+  d.addEventListener('toggle', () => store.set('ut_open_' + id, d.open ? '1' : '0'));
+});
 
 // ปุ่มลูกศรกลับขึ้นด้านบน: โผล่เมื่อเลื่อนลงมาไกล แตะครั้งเดียวขึ้นบนสุด
 (() => {

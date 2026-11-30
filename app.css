@@ -231,3 +231,15 @@ details.proj-row[open] .pname::before{content:'▾ '}
 .proj-body{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .proj-body .task{background:var(--panel)}
 .proj-body .row a.btn{text-decoration:none}
+
+/* กล่องพับเก็บในติดตามเอกสาร */
+.docbox{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg)}
+.docbox > summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:14px;font-weight:600}
+.docbox > summary::-webkit-details-marker{display:none}
+.docbox > summary span::before{content:'▸ ';color:var(--muted)}
+.docbox[open] > summary span::before{content:'▾ '}
+.docbox > summary b{min-width:28px;text-align:center;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px}
+.docbox.rej > summary{color:var(--muted)} .docbox.rej.has > summary{color:var(--bad)} .docbox.rej.has > summary b{background:rgba(255,111,145,.16)}
+.docbox.ok > summary{color:var(--ok)} .docbox.ok > summary b{background:rgba(95,227,168,.14)}
+.docbox > .list{margin-top:10px}
+.docbox .doc-row{background:var(--panel)}

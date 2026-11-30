@@ -50,12 +50,15 @@
       <button class="card tile" type="button" data-goto="sec-nodate"><span class="ico info"><img src="img/i-pile.png" alt=""></span><span class="lab">งานค้างทั้งหมด</span><span class="num" id="n-total">—</span><span class="sub">ไม่มีวันกำหนด <b id="n-nodate">—</b> งาน</span></button>
       <button class="card tile" type="button" data-goto="sec-done"><span class="ico ok"><img src="img/i-done14.png" alt=""></span><span class="lab">ปิดแล้วใน 14 วัน</span><span class="num ok" id="n-done">—</span><span class="sub">สถานะ Complete ใน Asana</span></button>
       <button class="card tile" type="button" data-goto="sec-waiting"><span class="ico ok"><img src="img/i-mail.png" alt=""></span><span class="lab">ส่วนของฉันเสร็จ · รอคนอื่น</span><span class="num ok" id="n-waiting">—</span><span class="sub">งานย่อยของคุณติ๊กครบแล้ว · ไม่นับเป็นงานค้าง</span></button>
-      <button class="card tile" type="button" data-goto="sec-docs"><span class="ico info"><img src="img/i-subproj.png" alt=""></span><span class="lab">ติดตามเอกสาร · ถึงไหนแล้ว</span><span class="num" id="n-docs">—</span><span class="sub">เอกสารที่กำลังเดินเรื่องผ่านผู้อนุมัติ</span></button>
+      <button class="card tile" type="button" data-goto="sec-docs"><span class="ico info"><img src="img/i-subproj.png" alt=""></span><span class="lab">ติดตามเอกสาร · ถึงไหนแล้ว</span><span class="num" id="n-docs">—</span><span class="sub">เอกสารที่กำลังเดินเรื่อง (ไม่รวมที่ถูกตีกลับ/ผ่านครบ)</span></button>
     </section>
 
     <p class="hint">ติ๊ก ✓ = ปิดงานใน Asana · เอาติ๊กออก = เปิดงานใหม่ · แตะชื่องานเพื่อเปิดใน Asana</p>
 
-    <section class="card" id="sec-docs"><h2><img class="h-ico" src="img/i-subproj.png" alt="">ติดตามเอกสาร · ถึงไหนแล้ว</h2><p class="hint">เอกสารที่คุณสร้างหรือถูกเพิ่มเป็นผู้อนุมัติ · ● = อยู่ที่ขั้นนี้ · ✓ = ผ่านแล้ว · ○ = ยังไม่ถึง · แตะ “ดูรายชื่อทุกขั้น”</p><div class="list" id="list-docs"></div></section>
+    <section class="card" id="sec-docs"><h2><img class="h-ico" src="img/i-subproj.png" alt="">ติดตามเอกสาร · ถึงไหนแล้ว</h2><p class="hint">เอกสารที่คุณสร้างหรือถูกเพิ่มเป็นผู้อนุมัติ · ● = อยู่ที่ขั้นนี้ · ✓ = ผ่านแล้ว · ○ = ยังไม่ถึง · แตะ “ดูรายชื่อทุกขั้น”</p><div class="list" id="list-docs"></div>
+      <details class="docbox rej" id="box-docs-rej"><summary><span>✗ ถูกตีกลับ / ไม่ผ่าน</span><b id="n-docs-rej">—</b></summary><div class="list" id="list-docs-rej"></div></details>
+      <details class="docbox ok" id="box-docs-done"><summary><span>✓ ผ่านครบแล้ว / รอปิดงาน</span><b id="n-docs-done">—</b></summary><div class="list" id="list-docs-done"></div></details>
+    </section>
     <section class="card" id="sec-overdue"><h2><img class="h-ico" src="img/i-overdue.png" alt="">เลยกำหนดแล้ว</h2><div class="list" id="list-overdue"></div></section>
     <section class="card" id="sec-upcoming"><h2><img class="h-ico" src="img/i-due30.png" alt="">ครบกำหนดใน 30 วัน</h2><div class="list" id="list-upcoming"></div></section>
     <section class="card" id="sec-nodate"><h2><img class="h-ico" src="img/i-pile.png" alt="">ไม่มีวันครบกำหนด</h2><div class="list" id="list-nodate"></div></section>
