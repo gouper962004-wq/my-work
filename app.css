@@ -306,3 +306,32 @@ dialog label.sw-row{flex-direction:row;align-items:center;gap:12px;font-size:14.
 dialog label.sw-row input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--kuro)}
 dialog label.sw-row span{display:flex;flex-direction:column;gap:2px}
 dialog label.sw-row small{font-size:12px;color:var(--muted)}
+
+/* ===== มินิเกม ===== */
+.kgame{position:absolute;top:6px;right:6px;z-index:3;width:32px;height:32px;border-radius:50%;border:1px solid rgba(155,123,255,.5);background:rgba(11,12,22,.75);font-size:16px;line-height:1;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kgame:active{transform:scale(.9)}
+.kgame.pulse{box-shadow:0 0 0 0 rgba(155,123,255,.7)}
+@media (prefers-reduced-motion: no-preference){ .kgame.pulse{animation:k-pulse 1.4s ease-out infinite} }
+@keyframes k-pulse{0%{box-shadow:0 0 0 0 rgba(155,123,255,.7)}100%{box-shadow:0 0 0 12px rgba(155,123,255,0)}}
+html.game-open,html.game-open body{overflow:hidden;overscroll-behavior:none}
+.game{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.game[hidden]{display:none}
+.game-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--muted)}
+.game-bar b{color:var(--fg);font-size:17px;font-variant-numeric:tabular-nums;margin-left:3px}
+.game-bar #game-lives{flex:1;text-align:center;font-size:16px;letter-spacing:1px}
+.game-bar .iconbtn{width:34px;height:34px;font-size:15px;flex:none;color:var(--fg)}
+.game-field{position:relative;flex:1;min-height:0}
+#game-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.game-panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;background:rgba(11,12,22,.82);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.game-panel[hidden]{display:none}
+.game-panel h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:28px}
+.game-panel p{margin:0;max-width:340px}
+.gp-kuro{width:120px;height:auto}
+.gp-how{color:#cfcaf5}
+.gp-legend{font-size:13px;color:var(--muted)}
+.gp-legend.bad{color:#ff9fb6}
+.gp-score{font-size:34px;color:var(--fg);font-variant-numeric:tabular-nums}
+.gp-best{font-size:13px;color:var(--kuro)}
+.gp-row{margin-top:10px;justify-content:center}
+.gp-row .btn{min-width:120px}
+@media (prefers-reduced-motion: no-preference){ .gp-kuro{animation:float 3s ease-in-out infinite} }

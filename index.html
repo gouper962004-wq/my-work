@@ -23,6 +23,7 @@
       <video class="kv" id="kv-idle" src="img/k/k-idle.mp4?v=16" poster="img/k/k-idle.jpg?v=16" muted autoplay loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <video class="kv kv-act" id="kv-act" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
       <span class="kstate" id="kstate">กำลังทำงาน</span>
+      <button class="kgame" id="btn-game" type="button" aria-label="เล่นมินิเกม" title="มินิเกม (เล่นได้แม้ไม่มีเน็ต)">🎮</button>
     </div>
     <div class="hero-txt">
       <span class="bubble" id="hello">…ยินดีต้อนรับกลับมา งานวันนี้รออยู่แล้ว</span>
@@ -200,7 +201,21 @@
   <p id="kparty-text"></p>
   <span class="kparty-x">แตะเพื่อปิด</span>
 </div>
+<div class="game" id="game" hidden role="dialog" aria-modal="true" aria-label="มินิเกม คุโระเก็บงาน">
+  <div class="game-bar">
+    <span class="gb-item">คะแนน <b id="game-score">0</b></span>
+    <span class="gb-item" id="game-lives" aria-label="หัวใจ">💜💜💜</span>
+    <span class="gb-item">สูงสุด <b id="game-best">0</b></span>
+    <button class="iconbtn" id="game-pause" type="button" aria-label="พักเกม">⏸</button>
+    <button class="iconbtn" id="game-x" type="button" aria-label="ปิดเกม">✕</button>
+  </div>
+  <div class="game-field">
+    <canvas id="game-cv"></canvas>
+    <div class="game-panel" id="game-panel" hidden></div>
+  </div>
+</div>
 <script src="fx.js"></script>
 <script src="kuro.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
