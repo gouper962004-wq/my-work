@@ -155,6 +155,13 @@
 <dialog id="settings">
   <form method="dialog" id="settings-form">
     <img class="kuro-mini" src="img/kuro-working.png" alt="">
+    <h2 class="lang-h">🌐 ภาษา · ພາສາ · Language</h2>
+    <div class="langs" id="langs" role="radiogroup" aria-label="Language">
+      <label class="lang-opt"><input type="radio" name="lang" value="th"><span>🇹🇭 ไทย</span></label>
+      <label class="lang-opt"><input type="radio" name="lang" value="lo"><span>🇱🇦 ລາວ</span></label>
+      <label class="lang-opt"><input type="radio" name="lang" value="en"><span>🇬🇧 English</span></label>
+    </div>
+    <hr>
     <h2>เชื่อมต่อ Asana</h2>
     <p class="note">ใส่ Personal Access Token ของคุณ (Asana → รูปโปรไฟล์ → Settings → Apps → Developer apps → สร้าง token ใหม่) token จะเก็บไว้ในมือถือเครื่องนี้เท่านั้น</p>
     <label>Personal Access Token
@@ -192,6 +199,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <button class="totop" id="totop" type="button" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน" hidden>↑</button>
 
+<script src="i18n.js"></script>
+<script src="i18n-dict.js"></script>
 <script src="app.js"></script>
 <script src="team.js"></script>
 <script src="stations.js"></script>

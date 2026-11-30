@@ -6,7 +6,7 @@
 
 const SOL_PORTFOLIO = '1213076983078213';
 const SOL_FIELDS = 'name,resource_type,current_status_update.status_type,owner.name,due_on,completed,permalink_url';
-const SOL_STATUS = { on_track: ['ตามแผน', 'ok'], at_risk: ['มีความเสี่ยง', 'soon'], off_track: ['ล่าช้า', 'late'], on_hold: ['พักไว้', ''], complete: ['เสร็จแล้ว', 'ok'], none: ['ยังไม่อัปเดต', ''] };
+const SOL_STATUS = { on_track: [t('ตามแผน'), 'ok'], at_risk: [t('มีความเสี่ยง'), 'soon'], off_track: [t('ล่าช้า'), 'late'], on_hold: [t('พักไว้'), ''], complete: [t('เสร็จแล้ว'), 'ok'], none: [t('ยังไม่อัปเดต'), ''] };
 const SOL_RANK = { off_track: 0, at_risk: 1, on_track: 2, none: 3, on_hold: 4, complete: 5 };
 
 const team = { folders: [], projects: [], tasks: [], loaded: false, loading: false, error: '', open: new Set(), chartOpen: new Set(), filter: 'active' };
@@ -75,7 +75,7 @@ async function loadTeam() {
     folders.sort((a, b) => ((SOL_RANK[a.status] ?? 3) - (SOL_RANK[b.status] ?? 3)) || (b.overdue - a.overdue) || a.name.localeCompare(b.name));
     Object.assign(team, { folders, projects, tasks, loaded: true, loadedAt: new Date() });
   } catch (e) {
-    team.error = e.status === 402 || e.status === 403 ? 'บัญชีนี้ไม่มีสิทธิ์อ่านโฟลเดอร์ทีมใน Asana' : 'โหลดข้อมูลทีมไม่สำเร็จ: ' + e.message;
+    team.error = e.status === 402 || e.status === 403 ? t('บัญชีนี้ไม่มีสิทธิ์อ่านโฟลเดอร์ทีมใน Asana') : t('โหลดข้อมูลทีมไม่สำเร็จ: ') + e.message;
   } finally {
     team.loading = false;
     busy(-1); renderTeam();
@@ -90,7 +90,7 @@ function projItem(p, folder) {
 }
 
 // ---------- แสดงผล ----------
-const dueText = (days) => days === null ? 'ไม่มีวันกำหนด' : days < 0 ? 'เลย ' + (-days) + ' วัน' : days === 0 ? 'ครบวันนี้' : 'อีก ' + days + ' วัน';
+const dueText = (days) => days === null ? t('ไม่มีวันกำหนด') : days < 0 ? t('เลย ') + (-days) + t(' วัน') : days === 0 ? t('ครบวันนี้') : t('อีก ') + days + t(' วัน');
 const dueCls = (days) => days === null ? '' : days < 0 ? 'late' : days <= 14 ? 'soon' : '';
 const pillOf = (status) => { const s = SOL_STATUS[status] || [status || '—', '']; return el('span', 'pill ' + s[1], s[0]); };
 const linkOf = (text, url) => { if (url) { const a = el('a', null, text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; } return el('span', null, text); };
@@ -108,8 +108,8 @@ function renderTeam() {
   const lede = $('t-lede');
   lede.replaceChildren();
   if (team.error) { lede.textContent = team.error; }
-  else if (!ready) lede.textContent = 'กำลังโหลดโฟลเดอร์ทีม… (อ่านทีละโฟลเดอร์ อาจใช้เวลาสักครู่)';
-  else { const b = (n) => el('b', null, String(n)); lede.append('โฟลเดอร์ที่ยังดำเนินการอยู่ ', b(team.folders.length - complete), ' จาก ', b(team.folders.length), ' โฟลเดอร์ · โปรเจกต์ย่อยที่เลยกำหนด ', b(pOver), ' และครบกำหนดใน 30 วัน ', b(pDue30)); }
+  else if (!ready) lede.textContent = t('กำลังโหลดโฟลเดอร์ทีม… (อ่านทีละโฟลเดอร์ อาจใช้เวลาสักครู่)');
+  else { const b = (n) => el('b', null, String(n)); lede.append(t('โฟลเดอร์ที่ยังดำเนินการอยู่ '), b(team.folders.length - complete), t(' จาก '), b(team.folders.length), t(' โฟลเดอร์ · โปรเจกต์ย่อยที่เลยกำหนด '), b(pOver), t(' และครบกำหนดใน 30 วัน '), b(pDue30)); }
 
   renderChart();
   renderFolders();
@@ -117,7 +117,7 @@ function renderTeam() {
 
 function loadingOr(box, cols) {
   if (team.error) { box.appendChild(emptyEl(team.error)); return true; }
-  if (!team.loaded) { box.appendChild(emptyEl(team.loading ? 'กำลังโหลด…' : 'แตะแท็บทีมเพื่อโหลด', team.loading)); return true; }
+  if (!team.loaded) { box.appendChild(emptyEl(team.loading ? t('กำลังโหลด…') : t('แตะแท็บทีมเพื่อโหลด'), team.loading)); return true; }
   return false;
 }
 
@@ -126,14 +126,14 @@ function renderChart() {
   box.replaceChildren();
   if (loadingOr(box)) return;
   const rows = solFiltered();
-  if (!rows.length) { box.appendChild(emptyEl('ไม่มีโฟลเดอร์ในตัวกรองนี้')); return; }
+  if (!rows.length) { box.appendChild(emptyEl(t('ไม่มีโฟลเดอร์ในตัวกรองนี้'))); return; }
   const max = Math.max(1, ...rows.map((r) => r.projects));
   rows.forEach((f) => {
     const row = el('button', 'brow'); row.type = 'button';
     const isOpen = team.chartOpen.has(f.gid);
     row.setAttribute('aria-expanded', String(isOpen));
     const lab = el('div', 'blab');
-    lab.append(el('span', 'bname', (isOpen ? '▾ ' : '▸ ') + f.name), el('span', 'bcnt', (f.overdue ? 'เลย ' + f.overdue + ' · ' : '') + 'ทำ ' + f.active + ' · เสร็จ ' + f.done));
+    lab.append(el('span', 'bname', (isOpen ? '▾ ' : '▸ ') + f.name), el('span', 'bcnt', (f.overdue ? t('เลย ') + f.overdue + ' · ' : '') + t('ทำ ') + f.active + t(' · เสร็จ ') + f.done));
     const track = el('div', 'btrack');
     track.dataset.w = String(Math.max(8, Math.round((f.projects / max) * 100)));
     [['overdue', 'seg-bad'], ['active', 'seg-active'], ['done', 'seg-done']].forEach(([k, cls]) => {
@@ -156,23 +156,23 @@ function applyWidths(root) {
 function folderDetail(f) {
   const box = el('div', 'bdetail');
   const top = el('div', 'bd-top');
-  top.append(pillOf(f.status), el('span', 'meta', [f.owner ? 'ผู้รับผิดชอบ ' + f.owner : '', f.next_due ? 'ครบกำหนดถัดไป ' + fmtDate(f.next_due) : ''].filter(Boolean).join(' · ')));
+  top.append(pillOf(f.status), el('span', 'meta', [f.owner ? t('ผู้รับผิดชอบ ') + f.owner : '', f.next_due ? t('ครบกำหนดถัดไป ') + fmtDate(f.next_due) : ''].filter(Boolean).join(' · ')));
   box.appendChild(top);
   const kids = team.projects.filter((p) => p.folder_gid === f.gid).sort(projOrder);
-  box.appendChild(el('div', 'bd-h', 'โปรเจกต์ย่อย (แตะชื่อเพื่อเปิดใน Asana)'));
+  box.appendChild(el('div', 'bd-h', t('โปรเจกต์ย่อย (แตะชื่อเพื่อเปิดใน Asana)')));
   const ul = el('ul', 'bd-list');
-  if (!kids.length) ul.appendChild(el('li', 'meta', 'ยังไม่มีโปรเจกต์ย่อย'));
+  if (!kids.length) ul.appendChild(el('li', 'meta', t('ยังไม่มีโปรเจกต์ย่อย')));
   kids.forEach((p) => {
     const li = el('li');
     li.append(el('i', 'dot ' + (p.state === 'overdue' ? 'seg-bad' : p.state === 'done' ? 'seg-done' : 'seg-active')));
     const body = el('div');
-    body.append(linkOf(p.name + ' ↗', p.url), el('div', 'meta ' + (p.state === 'overdue' ? 'late-t' : ''), p.state === 'done' ? 'เสร็จแล้ว' : dueText(p.days) + ' · งานค้าง ' + p.open_tasks + ' งาน' + (p.owner ? ' · ' + p.owner : '')));
+    body.append(linkOf(p.name + ' ↗', p.url), el('div', 'meta ' + (p.state === 'overdue' ? 'late-t' : ''), p.state === 'done' ? t('เสร็จแล้ว') : dueText(p.days) + t(' · งานค้าง ') + p.open_tasks + t(' งาน') + (p.owner ? ' · ' + p.owner : '')));
     li.appendChild(body); ul.appendChild(li);
   });
   box.appendChild(ul);
   const late = team.tasks.filter((t) => t.folder_gid === f.gid && t.days !== null && t.days < 0).sort((a, b) => a.days - b.days);
   if (late.length) {
-    box.appendChild(el('div', 'bd-h', 'งานที่เลยกำหนด (' + late.length + ')'));
+    box.appendChild(el('div', 'bd-h', t('งานที่เลยกำหนด (') + late.length + ')'));
     const ul2 = el('ul', 'bd-list');
     late.slice(0, 5).forEach((t) => {
       const li = el('li'); li.appendChild(el('i', 'dot seg-bad'));
@@ -182,7 +182,7 @@ function folderDetail(f) {
     box.appendChild(ul2);
   }
   const act = el('div', 'bd-actions');
-  const btn = el('button', 'btn ghost', 'ดูงานค้างทั้งหมดของโฟลเดอร์นี้ ›'); btn.type = 'button';
+  const btn = el('button', 'btn ghost', t('ดูงานค้างทั้งหมดของโฟลเดอร์นี้ ›')); btn.type = 'button';
   btn.addEventListener('click', (ev) => {
     ev.stopPropagation();
     team.open.add(f.gid);
@@ -190,7 +190,7 @@ function folderDetail(f) {
     renderFolders();
     setTimeout(() => { const t = $('sol-f-' + f.gid); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   });
-  act.append(btn, linkOf('เปิดโฟลเดอร์ใน Asana ↗', f.url));
+  act.append(btn, linkOf(t('เปิดโฟลเดอร์ใน Asana ↗'), f.url));
   box.appendChild(act);
   return box;
 }
@@ -202,27 +202,27 @@ function renderFolders() {
   box.replaceChildren();
   if (loadingOr(box)) return;
   const rows = solFiltered();
-  if (!rows.length) { box.appendChild(emptyEl('ไม่มีโฟลเดอร์ในตัวกรองนี้')); return; }
+  if (!rows.length) { box.appendChild(emptyEl(t('ไม่มีโฟลเดอร์ในตัวกรองนี้'))); return; }
   rows.forEach((f) => {
     const det = el('details', 'fold'); det.id = 'sol-f-' + f.gid; det.open = team.open.has(f.gid);
     det.addEventListener('toggle', () => { if (det.open) team.open.add(f.gid); else team.open.delete(f.gid); });
     const sm = el('summary');
-    sm.append(el('span', 'fname', f.name), pillOf(f.status), el('span', 'fmeta', 'โปรเจกต์ย่อย ' + f.projects + (f.overdue ? ' · เลยกำหนด ' + f.overdue : '') + ' · ทำ ' + f.active + ' · เสร็จ ' + f.done + (f.next_due ? ' · ถัดไป ' + fmtDate(f.next_due) : '')));
+    sm.append(el('span', 'fname', f.name), pillOf(f.status), el('span', 'fmeta', t('โปรเจกต์ย่อย ') + f.projects + (f.overdue ? t(' · เลยกำหนด ') + f.overdue : '') + t(' · ทำ ') + f.active + t(' · เสร็จ ') + f.done + (f.next_due ? t(' · ถัดไป ') + fmtDate(f.next_due) : '')));
     det.appendChild(sm);
-    const lk = el('div', 'meta'); lk.appendChild(linkOf('เปิดโฟลเดอร์ใน Asana ↗', f.url)); det.appendChild(lk);
+    const lk = el('div', 'meta'); lk.appendChild(linkOf(t('เปิดโฟลเดอร์ใน Asana ↗'), f.url)); det.appendChild(lk);
     const kids = team.projects.filter((p) => p.folder_gid === f.gid).sort(projOrder);
-    if (!kids.length) det.appendChild(emptyEl('ยังไม่มีโปรเจกต์ย่อยในโฟลเดอร์นี้'));
+    if (!kids.length) det.appendChild(emptyEl(t('ยังไม่มีโปรเจกต์ย่อยในโฟลเดอร์นี้')));
     kids.forEach((p) => {
       const key = f.gid + ':' + p.gid;
       const sub = el('details', 'subp' + (p.state === 'done' ? ' isdone' : '')); sub.open = team.open.has(key);
       sub.addEventListener('toggle', () => { if (sub.open) team.open.add(key); else team.open.delete(key); });
       const s2 = el('summary');
-      s2.append(el('span', 'fname', p.name), el('span', 'pill ' + (p.state === 'done' ? 'ok' : dueCls(p.days)), p.state === 'done' ? 'เสร็จแล้ว' : (p.days === null ? 'กำลังทำ' : dueText(p.days))), el('span', 'fmeta', (p.state === 'done' ? '' : 'งานค้าง ' + p.open_tasks + ' · ') + 'ครบกำหนด ' + fmtDate(p.due_on) + (p.owner ? ' · ' + p.owner : '')));
+      s2.append(el('span', 'fname', p.name), el('span', 'pill ' + (p.state === 'done' ? 'ok' : dueCls(p.days)), p.state === 'done' ? t('เสร็จแล้ว') : (p.days === null ? t('กำลังทำ') : dueText(p.days))), el('span', 'fmeta', (p.state === 'done' ? '' : t('งานค้าง ') + p.open_tasks + ' · ') + t('ครบกำหนด ') + fmtDate(p.due_on) + (p.owner ? ' · ' + p.owner : '')));
       sub.appendChild(s2);
-      const l2 = el('div', 'meta'); l2.appendChild(linkOf('เปิดโปรเจกต์นี้ใน Asana ↗', p.url)); sub.appendChild(l2);
+      const l2 = el('div', 'meta'); l2.appendChild(linkOf(t('เปิดโปรเจกต์นี้ใน Asana ↗'), p.url)); sub.appendChild(l2);
       const mine = team.tasks.filter((t) => t.project_gid === p.gid).sort((a, b) => ((a.days === null) - (b.days === null)) || ((a.days ?? 0) - (b.days ?? 0)) || a.name.localeCompare(b.name));
-      if (p.state === 'done') sub.appendChild(emptyEl('โปรเจกต์ย่อยนี้เสร็จแล้ว'));
-      else if (!mine.length) sub.appendChild(emptyEl('ไม่มีงานค้างในโปรเจกต์นี้'));
+      if (p.state === 'done') sub.appendChild(emptyEl(t('โปรเจกต์ย่อยนี้เสร็จแล้ว')));
+      else if (!mine.length) sub.appendChild(emptyEl(t('ไม่มีงานค้างในโปรเจกต์นี้')));
       else mine.forEach((t) => {
         const row = el('div', 'trow');
         const l = el('div'); l.append(linkOf(t.name + ' ↗', t.url), el('div', 'meta', t.assignee || '—'));

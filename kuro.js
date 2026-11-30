@@ -23,36 +23,36 @@
 
   // ---------- ท่าทางทั้งหมด ----------
   const ACTS = {
-    think: { state: 'กำลังคิด', lines: ['อืม… งานไหนก่อนดีนะ', 'เดี๋ยวนะ… คิดออกแล้ว!', 'ขอเช็กอีกรอบก่อนนะ', 'อ๊ะ! นึกขึ้นได้ว่ามีงานต้องตาม'] },
-    smile: { state: 'อารมณ์ดี', lines: ['กราฟขึ้นแล้ว ดีใจจัง', 'วันนี้ไปได้สวยนะ', 'ทำงานด้วยกันสนุกดี', 'ยิ้มหน่อย งานจะได้เบาลง 😊'] },
-    yawn: { state: 'ง่วงนิดหน่อย', lines: ['หาววว… ขอกาแฟสักแก้ว ☕', 'ง่วงจัง แต่ยังไหวอยู่', 'พักสายตาสักนิดนะ', 'ลุกไปยืดเส้นหน่อยไหม?'] },
-    ponder: { state: 'ใช้ความคิด', lines: ['เอกสารนี้ถึงไหนแล้วน้า…', 'ลองดูงานที่ใกล้กำหนดก่อนดีไหม', 'คิดอยู่ว่าสถานีไหนต้องไปเช็ก', 'ถ้าค้างนานไป ลองทักเจ้าของงานดูนะ'] },
-    grin: { state: 'ดีใจ', lines: ['เยี่ยมไปเลย! 😁', 'แบบนี้แหละ เก่งมาก', 'ฮี่ ๆ งานลดลงแล้ว', 'สู้ต่อ! อีกนิดเดียว'] },
-    blink: { state: 'ทำงาน', lines: ['ว่าไง มีอะไรให้ช่วยไหม?', 'อยู่ตรงนี้นะ ไม่ได้หลับ (มั้ง)', 'แตะอีกทีสิ มีท่าอื่นด้วยนะ', 'กำลังดูงานให้อยู่เลย'] },
-    sleep: { state: 'หลับอยู่ 💤', lines: ['Zzz… (แตะเพื่อปลุกคุโระ)'] },
-    wake: { state: 'เพิ่งตื่น', lines: ['ห๊ะ! ไม่ได้หลับนะ แค่พักสายตา', 'ตื่นแล้ว ๆ ลุยงานต่อ!', 'อ้าว… หลับไปตอนไหนเนี่ย', 'ขอบคุณที่ปลุกนะ 😅'] },
+    think: { state: t('กำลังคิด'), lines: [t('อืม… งานไหนก่อนดีนะ'), t('เดี๋ยวนะ… คิดออกแล้ว!'), t('ขอเช็กอีกรอบก่อนนะ'), t('อ๊ะ! นึกขึ้นได้ว่ามีงานต้องตาม')] },
+    smile: { state: t('อารมณ์ดี'), lines: [t('กราฟขึ้นแล้ว ดีใจจัง'), t('วันนี้ไปได้สวยนะ'), t('ทำงานด้วยกันสนุกดี'), t('ยิ้มหน่อย งานจะได้เบาลง 😊')] },
+    yawn: { state: t('ง่วงนิดหน่อย'), lines: [t('หาววว… ขอกาแฟสักแก้ว ☕'), t('ง่วงจัง แต่ยังไหวอยู่'), t('พักสายตาสักนิดนะ'), t('ลุกไปยืดเส้นหน่อยไหม?')] },
+    ponder: { state: t('ใช้ความคิด'), lines: [t('เอกสารนี้ถึงไหนแล้วน้า…'), t('ลองดูงานที่ใกล้กำหนดก่อนดีไหม'), t('คิดอยู่ว่าสถานีไหนต้องไปเช็ก'), t('ถ้าค้างนานไป ลองทักเจ้าของงานดูนะ')] },
+    grin: { state: t('ดีใจ'), lines: [t('เยี่ยมไปเลย! 😁'), t('แบบนี้แหละ เก่งมาก'), t('ฮี่ ๆ งานลดลงแล้ว'), t('สู้ต่อ! อีกนิดเดียว')] },
+    blink: { state: t('ทำงาน'), lines: [t('ว่าไง มีอะไรให้ช่วยไหม?'), t('อยู่ตรงนี้นะ ไม่ได้หลับ (มั้ง)'), t('แตะอีกทีสิ มีท่าอื่นด้วยนะ'), t('กำลังดูงานให้อยู่เลย')] },
+    sleep: { state: t('หลับอยู่ 💤'), lines: [t('Zzz… (แตะเพื่อปลุกคุโระ)')] },
+    wake: { state: t('เพิ่งตื่น'), lines: [t('ห๊ะ! ไม่ได้หลับนะ แค่พักสายตา'), t('ตื่นแล้ว ๆ ลุยงานต่อ!'), t('อ้าว… หลับไปตอนไหนเนี่ย'), t('ขอบคุณที่ปลุกนะ 😅')] },
   };
   const TAP_POOL = ['think', 'smile', 'yawn', 'ponder', 'grin', 'blink'];
-  const DONE = ['เยี่ยม! ปิดไปอีก 1 งาน ✓', 'เก่งมาก! งานลดลงแล้ว', 'อีกนิดเดียว สู้ ๆ!', 'ปิดงานได้สวย ✨', 'เย้! เคลียร์ไปอีกอัน', 'ติ๊กแล้วรู้สึกดีใช่ไหมล่ะ 😁'];
-  const UNDO = ['อ้าว… เปิดงานนี้ใหม่เหรอ', 'ไม่เป็นไร กลับมาทำต่อได้', 'โอเค งานนี้กลับมาอยู่ในรายการแล้ว'];
-  const SPAM = ['พอแล้ว ๆ จิ้มรัวแบบนี้ ทำงานไม่ได้นะ 😵', 'ใจเย็น ๆ คุโระเวียนหัวแล้ว 🌀', 'ฮ่า ๆ จั๊กจี้นะ!'];
+  const DONE = [t('เยี่ยม! ปิดไปอีก 1 งาน ✓'), t('เก่งมาก! งานลดลงแล้ว'), t('อีกนิดเดียว สู้ ๆ!'), t('ปิดงานได้สวย ✨'), t('เย้! เคลียร์ไปอีกอัน'), t('ติ๊กแล้วรู้สึกดีใช่ไหมล่ะ 😁')];
+  const UNDO = [t('อ้าว… เปิดงานนี้ใหม่เหรอ'), t('ไม่เป็นไร กลับมาทำต่อได้'), t('โอเค งานนี้กลับมาอยู่ในรายการแล้ว')];
+  const SPAM = [t('พอแล้ว ๆ จิ้มรัวแบบนี้ ทำงานไม่ได้นะ 😵'), t('ใจเย็น ๆ คุโระเวียนหัวแล้ว 🌀'), t('ฮ่า ๆ จั๊กจี้นะ!')];
   const TAB = {
-    'tab-mine': ['มาดูงานของเรากัน', 'เริ่มจากงานเลยกำหนดก่อนนะ'],
-    'tab-team': ['มาดูทีมกันหน่อย', 'โปรเจกต์ไหนเสี่ยง จะขึ้นสีแดงนะ'],
-    'tab-stations': ['เช็กสถานีวันนี้หรือยัง?', 'สถานีไหนมีปัญหา กดเปลี่ยนสถานะได้เลย'],
-    'tab-od': ['ไฟล์งานอยู่ตรงนี้', 'กดแล้วเปิดในแอป OneDrive ได้เลย'],
+    'tab-mine': [t('มาดูงานของเรากัน'), t('เริ่มจากงานเลยกำหนดก่อนนะ')],
+    'tab-team': [t('มาดูทีมกันหน่อย'), t('โปรเจกต์ไหนเสี่ยง จะขึ้นสีแดงนะ')],
+    'tab-stations': [t('เช็กสถานีวันนี้หรือยัง?'), t('สถานีไหนมีปัญหา กดเปลี่ยนสถานะได้เลย')],
+    'tab-od': [t('ไฟล์งานอยู่ตรงนี้'), t('กดแล้วเปิดในแอป OneDrive ได้เลย')],
   };
   const QUOTES = [
-    'งานใหญ่ทุกงาน เริ่มจากติ๊กงานเล็กงานแรก',
-    'ทำทีละอย่าง ดีกว่าทำทุกอย่างพร้อมกันครึ่ง ๆ',
-    'วันนี้ไม่ต้องสมบูรณ์แบบ แค่ดีกว่าเมื่อวานก็พอ',
-    'อย่าลืมดื่มน้ำ ร่างกายก็เป็นอุปกรณ์สำคัญนะ',
-    'งานที่ค้างนาน ลองแบ่งเป็นขั้นเล็ก ๆ ดู',
-    'ทักเพื่อนร่วมงานสักคำ งานจะเดินเร็วขึ้น',
-    'พักบ้างก็ได้ คุโระก็หลับบ่อยเหมือนกัน',
-    'เช็กสถานีที่หน้างาน ปลอดภัยไว้ก่อนเสมอ',
-    'เคลียร์อีเมลสำคัญก่อนเที่ยง บ่ายจะโล่งขึ้น',
-    'ขอบคุณตัวเองที่ตั้งใจทำงานทุกวันนะ',
+    t('งานใหญ่ทุกงาน เริ่มจากติ๊กงานเล็กงานแรก'),
+    t('ทำทีละอย่าง ดีกว่าทำทุกอย่างพร้อมกันครึ่ง ๆ'),
+    t('วันนี้ไม่ต้องสมบูรณ์แบบ แค่ดีกว่าเมื่อวานก็พอ'),
+    t('อย่าลืมดื่มน้ำ ร่างกายก็เป็นอุปกรณ์สำคัญนะ'),
+    t('งานที่ค้างนาน ลองแบ่งเป็นขั้นเล็ก ๆ ดู'),
+    t('ทักเพื่อนร่วมงานสักคำ งานจะเดินเร็วขึ้น'),
+    t('พักบ้างก็ได้ คุโระก็หลับบ่อยเหมือนกัน'),
+    t('เช็กสถานีที่หน้างาน ปลอดภัยไว้ก่อนเสมอ'),
+    t('เคลียร์อีเมลสำคัญก่อนเที่ยง บ่ายจะโล่งขึ้น'),
+    t('ขอบคุณตัวเองที่ตั้งใจทำงานทุกวันนะ'),
   ];
 
   // ---------- คำพูด ----------
@@ -90,7 +90,7 @@
   actV.addEventListener('ended', () => {
     if (current === 'sleep') { asleep = true; stage.classList.add('sleeping'); return; } // ค้างเฟรมสุดท้าย (หลับ)
     stage.classList.remove('acting');
-    setChip('กำลังทำงาน');
+    setChip(t('กำลังทำงาน'));
     current = null;
     if (after) { const f = after; after = null; f(); }
   });
@@ -134,7 +134,7 @@
 
   // ---------- แตะตัวคุโระ ----------
   stage.setAttribute('role', 'button'); stage.setAttribute('tabindex', '0');
-  stage.setAttribute('aria-label', 'แตะเพื่อเล่นกับคุโระ (กดค้างเพื่อดูคำคมประจำวัน)');
+  stage.setAttribute('aria-label', t('แตะเพื่อเล่นกับคุโระ (กดค้างเพื่อดูคำคมประจำวัน)'));
   let lastTap = null, taps = [], pressTimer = null, longFired = false;
   function tap() {
     poke();
@@ -143,7 +143,7 @@
     taps = taps.filter((t) => now - t < 2500); taps.push(now);
     if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
     let name;
-    if (Math.random() < 0.1) { party('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨', true); name = 'grin'; }
+    if (Math.random() < 0.1) { party(t('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨'), true); name = 'grin'; }
     else { do { name = rand(TAP_POOL); } while (name === lastTap); }
     lastTap = name;
     if (name !== 'grin' || !document.getElementById('kparty') || $('kparty').hidden) FX(SND[name], 'tap');
@@ -154,7 +154,7 @@
   stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   // กดค้าง = คำคมประจำวัน
   const dayQuote = () => { const d = new Date(); const k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return QUOTES[k % QUOTES.length]; };
-  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: '💬 คำคมวันนี้: ' + dayQuote(), ms: 7000 }); }, 650); });
+  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: t('💬 คำคมวันนี้: ') + dayQuote(), ms: 7000 }); }, 650); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressTimer)));
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -198,7 +198,7 @@
     const heroVisible = hero.getBoundingClientRect().bottom > 40;
     if (done) {
       ticks++;
-      const text = ticks % 5 === 0 ? 'ปิดไปแล้ว ' + ticks + ' งานรอบนี้! สุดยอด 🔥' : rand(DONE);
+      const text = ticks % 5 === 0 ? t('ปิดไปแล้ว ') + ticks + t(' งานรอบนี้! สุดยอด 🔥') : rand(DONE);
       if (ticks % 5 === 0) party(text);
       if (heroVisible) {
         const go = () => { act('grin', { text }); burst(['🎉', '✨', '✓']); };
@@ -219,8 +219,8 @@
   let refreshing = false;
   document.addEventListener('ut-refresh', () => {
     poke(); refreshing = true;
-    if (asleep) wakeUp(() => act('think', { text: 'กำลังดึงงานล่าสุดจาก Asana…' }));
-    else act('think', { text: 'กำลังดึงงานล่าสุดจาก Asana…' });
+    if (asleep) wakeUp(() => act('think', { text: t('กำลังดึงงานล่าสุดจาก Asana…') }));
+    else act('think', { text: t('กำลังดึงงานล่าสุดจาก Asana…') });
   });
 
   // ---------- สรุปงานหลังโหลดเสร็จ (อ่านตัวเลขบนการ์ดเท่านั้น) ----------
@@ -231,12 +231,12 @@
     if (over === null) return;
     let text, name;
     if (prevOver !== null && prevOver > 0 && over === 0) {
-      party('เคลียร์งานเลยกำหนดหมดแล้ว! 🎉');
-      text = 'ไม่มีงานเลยกำหนดแล้ว เก่งที่สุด!'; name = 'grin';
+      party(t('เคลียร์งานเลยกำหนดหมดแล้ว! 🎉'));
+      text = t('ไม่มีงานเลยกำหนดแล้ว เก่งที่สุด!'); name = 'grin';
     } else if (firstSummary || refreshing) {
-      if (over === 0) { text = 'ไม่มีงานเลยกำหนดเลย เยี่ยมมาก ✨' + (soon ? ' · ใกล้กำหนด ' + soon + ' งาน' : ''); name = 'smile'; }
-      else if (over <= 3) { text = 'มีงานเลยกำหนด ' + over + ' งาน ค่อย ๆ เคลียร์นะ'; name = 'ponder'; }
-      else { text = 'งานเลยกำหนด ' + over + ' งาน… หายใจลึก ๆ แล้วเริ่มทีละงาน'; name = 'yawn'; }
+      if (over === 0) { text = t('ไม่มีงานเลยกำหนดเลย เยี่ยมมาก ✨') + (soon ? t(' · ใกล้กำหนด ') + soon + t(' งาน') : ''); name = 'smile'; }
+      else if (over <= 3) { text = t('มีงานเลยกำหนด ') + over + t(' งาน ค่อย ๆ เคลียร์นะ'); name = 'ponder'; }
+      else { text = t('งานเลยกำหนด ') + over + t(' งาน… หายใจลึก ๆ แล้วเริ่มทีละงาน'); name = 'yawn'; }
     }
     prevOver = over; firstSummary = false; refreshing = false;
     if (text && !asleep) act(name, { text, ms: 5000 });
@@ -249,24 +249,22 @@
   function greeting(name) {
     const d = new Date(), h = d.getHours(), wd = d.getDay();
     const who = name ? ' ' + name : '';
-    if (wd === 1 && h < 12) return 'วันจันทร์แล้ว' + who + ' เริ่มสัปดาห์ใหม่กัน 💪';
-    if (wd === 5 && h >= 15) return 'ศุกร์บ่ายแล้ว' + who + ' อีกนิดเดียวก็หยุด 🎉';
-    if (wd === 0 || wd === 6) return 'วันหยุดยังมาเช็กงาน' + who + ' ขยันจริง ๆ';
-    if (h >= 5 && h < 11) return 'อรุณสวัสดิ์' + who + ' ☀️ งานวันนี้รออยู่แล้ว';
-    if (h >= 11 && h < 13) return 'ใกล้เที่ยงแล้ว' + who + ' อย่าลืมกินข้าวนะ 🍜';
-    if (h >= 13 && h < 17) return 'บ่ายแล้ว' + who + ' สู้ต่ออีกนิด ☕';
-    if (h >= 17 && h < 22) return 'เย็นแล้ว' + who + ' ปิดงานให้เรียบร้อยแล้วไปพักนะ';
-    return 'ดึกแล้วนะ' + who + ' 🌙 พักผ่อนบ้างนะ';
+    if (wd === 1 && h < 12) return t('วันจันทร์แล้ว') + who + t(' เริ่มสัปดาห์ใหม่กัน 💪');
+    if (wd === 5 && h >= 15) return t('ศุกร์บ่ายแล้ว') + who + t(' อีกนิดเดียวก็หยุด 🎉');
+    if (wd === 0 || wd === 6) return t('วันหยุดยังมาเช็กงาน') + who + t(' ขยันจริง ๆ');
+    if (h >= 5 && h < 11) return t('อรุณสวัสดิ์') + who + t(' ☀️ งานวันนี้รออยู่แล้ว');
+    if (h >= 11 && h < 13) return t('ใกล้เที่ยงแล้ว') + who + t(' อย่าลืมกินข้าวนะ 🍜');
+    if (h >= 13 && h < 17) return t('บ่ายแล้ว') + who + t(' สู้ต่ออีกนิด ☕');
+    if (h >= 17 && h < 22) return t('เย็นแล้ว') + who + t(' ปิดงานให้เรียบร้อยแล้วไปพักนะ');
+    return t('ดึกแล้วนะ') + who + t(' 🌙 พักผ่อนบ้างนะ');
   }
   function applyGreeting() {
-    const m = /สวัสดี\s+(.+?)\s+งาน/.exec(bubble.textContent);
-    setRest(greeting(m ? m[1] : ''));
+    setRest(greeting(bubble.dataset.name || ''));
   }
-  new MutationObserver(() => { if (!ownWrite && /สวัสดี/.test(bubble.textContent)) applyGreeting(); })
-    .observe(bubble, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => applyGreeting()).observe(bubble, { attributes: true, attributeFilter: ['data-name'] });
   applyGreeting();
   const hr = new Date().getHours();
-  if (hr >= 22 || hr < 5) setTimeout(() => { if (!current) act('yawn', { text: 'ดึกแล้ว… ทำเสร็จแล้วรีบไปนอนนะ 🌙' }); }, 7000);
+  if (hr >= 22 || hr < 5) setTimeout(() => { if (!current) act('yawn', { text: t('ดึกแล้ว… ทำเสร็จแล้วรีบไปนอนนะ 🌙') }); }, 7000);
 
   // ---------- ประหยัดแบต: หยุดเล่นเมื่อออกจากแอป ----------
   document.addEventListener('visibilitychange', () => {

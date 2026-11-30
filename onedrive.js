@@ -41,7 +41,7 @@ async function msLogin() {
 async function tokenRequest(params) {
   const res = await fetch(authBase() + 'token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: msCfg().clientId, scope: OD_SCOPES }, params)).toString(), referrerPolicy: 'no-referrer' });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.access_token) throw new Error(j.error_description ? j.error_description.split('\r\n')[0] : 'ล็อกอิน Microsoft ไม่สำเร็จ');
+  if (!res.ok || !j.access_token) throw new Error(j.error_description ? j.error_description.split('\r\n')[0] : t('ล็อกอิน Microsoft ไม่สำเร็จ'));
   store.set(K_MSTOK, JSON.stringify({ access: j.access_token, refresh: j.refresh_token || '', exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 }));
 }
 
@@ -53,8 +53,8 @@ async function msHandleRedirect() {
   const saved = jget(K_MSPKCE) || {};
   store.del(K_MSPKCE);
   showTab('tab-od');
-  if (p.has('error')) { od.error = 'ล็อกอิน Microsoft ไม่สำเร็จ: ' + (p.get('error_description') || p.get('error')).split('\r\n')[0]; odRender(); return true; }
-  if (!saved.verifier || saved.state !== p.get('state')) { od.error = 'ล็อกอินหมดเวลาหรือไม่ตรงกัน ลองกด “ล็อกอิน Microsoft” อีกครั้ง'; odRender(); return true; }
+  if (p.has('error')) { od.error = t('ล็อกอิน Microsoft ไม่สำเร็จ: ') + (p.get('error_description') || p.get('error')).split('\r\n')[0]; odRender(); return true; }
+  if (!saved.verifier || saved.state !== p.get('state')) { od.error = t('ล็อกอินหมดเวลาหรือไม่ตรงกัน ลองกด “ล็อกอิน Microsoft” อีกครั้ง'); odRender(); return true; }
   busy(+1);
   try {
     await tokenRequest({ grant_type: 'authorization_code', code: p.get('code'), redirect_uri: odRedirect(), code_verifier: saved.verifier });
@@ -78,14 +78,14 @@ async function msAccess() {
 class GraphError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 async function graph(pathOrUrl) {
   const tok = await msAccess();
-  if (!tok) throw new GraphError(401, 'ต้องล็อกอิน Microsoft');
+  if (!tok) throw new GraphError(401, t('ต้องล็อกอิน Microsoft'));
   const url = /^https:\/\/graph\.microsoft\.com\//.test(pathOrUrl) ? pathOrUrl : GRAPH + pathOrUrl;
   let res;
   try { res = await fetch(url, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store', referrerPolicy: 'no-referrer' }); }
-  catch (e) { throw new GraphError(0, 'ต่อ Microsoft ไม่ได้ (เช็กอินเทอร์เน็ต)'); }
+  catch (e) { throw new GraphError(0, t('ต่อ Microsoft ไม่ได้ (เช็กอินเทอร์เน็ต)')); }
   const j = await res.json().catch(() => ({}));
   if (res.status === 401) store.del(K_MSTOK);
-  if (!res.ok) throw new GraphError(res.status, (j.error && j.error.message) || ('Microsoft ตอบกลับ ' + res.status));
+  if (!res.ok) throw new GraphError(res.status, (j.error && j.error.message) || (t('Microsoft ตอบกลับ ') + res.status));
   return j;
 }
 async function graphAll(path) {
@@ -96,7 +96,7 @@ async function graphAll(path) {
 }
 const rootPath = () => '/drives/' + encodeURIComponent(OD_DRIVE) + '/root:/' + OD_ROOT.map(encodeURIComponent).join('/') + ':/children?' + OD_SELECT;
 const childPath = (id) => '/drives/' + encodeURIComponent(OD_DRIVE) + '/items/' + encodeURIComponent(id) + '/children?' + OD_SELECT;
-const odErr = (e) => e.status === 403 || e.status === 404 ? 'บัญชีนี้ไม่มีสิทธิ์เปิดโฟลเดอร์นี้ หรือโฟลเดอร์ถูกย้าย' : e.status === 401 ? 'การล็อกอิน Microsoft หมดอายุ — กด “ล็อกอิน Microsoft” อีกครั้ง' : e.message;
+const odErr = (e) => e.status === 403 || e.status === 404 ? t('บัญชีนี้ไม่มีสิทธิ์เปิดโฟลเดอร์นี้ หรือโฟลเดอร์ถูกย้าย') : e.status === 401 ? t('การล็อกอิน Microsoft หมดอายุ — กด “ล็อกอิน Microsoft” อีกครั้ง') : e.message;
 
 // ---------- เปิดโฟลเดอร์ ----------
 async function odOpen(crumbs) {
@@ -129,7 +129,7 @@ async function odLoadIndex() {
     od.index = rows;
     const sel = $('od-group');
     const cur = sel.value;
-    sel.replaceChildren(el('option', null, 'ทุกกลุ่ม'), ...[...new Set(rows.map((r) => r.group))].sort().map((g) => { const o = el('option', null, g); o.value = g; return o; }));
+    sel.replaceChildren(el('option', null, t('ทุกกลุ่ม')), ...[...new Set(rows.map((r) => r.group))].sort().map((g) => { const o = el('option', null, g); o.value = g; return o; }));
     sel.firstChild.value = ''; sel.value = cur;
     if (typeof renderAll === 'function') renderAll();
   } catch (e) { od.indexError = odErr(e); }
@@ -187,21 +187,21 @@ function odRender() {
   const st = $('od-status');
   st.replaceChildren();
   if (!ready) {
-    st.append(el('p', 'hint', 'ยังไม่ได้ตั้งค่าการเชื่อม Microsoft — รอ IT ส่ง Client ID และ Tenant ID มา แล้วใส่ใน ⚙ (หัวข้อ OneDrive)'));
-    const b = el('button', 'btn ghost', 'เปิดหน้าตั้งค่า'); b.type = 'button'; b.addEventListener('click', openSettings); st.appendChild(b);
+    st.append(el('p', 'hint', t('ยังไม่ได้ตั้งค่าการเชื่อม Microsoft — รอ IT ส่ง Client ID และ Tenant ID มา แล้วใส่ใน ⚙ (หัวข้อ OneDrive)')));
+    const b = el('button', 'btn ghost', t('เปิดหน้าตั้งค่า')); b.type = 'button'; b.addEventListener('click', openSettings); st.appendChild(b);
   } else if (!signed) {
-    st.append(el('p', 'hint', 'ล็อกอินด้วยบัญชี Microsoft ของบริษัท (@uniqtek.onmicrosoft.com) เพื่อเปิดโฟลเดอร์ในแอป'));
-    const b = el('button', 'btn', 'ล็อกอิน Microsoft'); b.type = 'button'; b.addEventListener('click', msLogin); st.appendChild(b);
+    st.append(el('p', 'hint', t('ล็อกอินด้วยบัญชี Microsoft ของบริษัท (@uniqtek.onmicrosoft.com) เพื่อเปิดโฟลเดอร์ในแอป')));
+    const b = el('button', 'btn', t('ล็อกอิน Microsoft')); b.type = 'button'; b.addEventListener('click', msLogin); st.appendChild(b);
   } else {
-    const who = el('p', 'hint', 'เชื่อม Microsoft แล้ว' + (od.me ? ' · ' + od.me : ''));
-    const out = el('button', 'link', 'ออกจากระบบ Microsoft'); out.type = 'button';
+    const who = el('p', 'hint', t('เชื่อม Microsoft แล้ว') + (od.me ? ' · ' + od.me : ''));
+    const out = el('button', 'link', t('ออกจากระบบ Microsoft')); out.type = 'button';
     out.addEventListener('click', () => { store.del(K_MSTOK); od.items = []; od.index = null; od.me = null; odRender(); odRenderIndex(); toast('ออกจากระบบ Microsoft ในแอปแล้ว'); });
     st.append(who, out);
   }
-  const appBtn = el('button', 'btn ghost', IS_IOS ? 'เปิดแอป OneDrive' : IS_ANDROID ? 'เปิด operation 2026 ในแอป OneDrive' : 'เปิด operation 2026 ในเว็บ OneDrive ↗');
+  const appBtn = el('button', 'btn ghost', IS_IOS ? t('เปิดแอป OneDrive') : IS_ANDROID ? t('เปิด operation 2026 ในแอป OneDrive') : t('เปิด operation 2026 ในเว็บ OneDrive ↗'));
   appBtn.type = 'button'; appBtn.addEventListener('click', openOneDriveApp);
   st.appendChild(appBtn);
-  if (IS_IOS) st.appendChild(el('p', 'meta', 'iPhone เปิดแอป OneDrive ได้ที่หน้า Files เท่านั้น — เพิ่มทางลัด operation 2026 ไว้ใน My files แล้วจะแตะเข้าได้ทันที'));
+  if (IS_IOS) st.appendChild(el('p', 'meta', t('iPhone เปิดแอป OneDrive ได้ที่หน้า Files เท่านั้น — เพิ่มทางลัด operation 2026 ไว้ใน My files แล้วจะแตะเข้าได้ทันที')));
   if (od.error) st.appendChild(el('p', 'msg', od.error));
 
   const exp = $('od-explorer');
@@ -215,12 +215,12 @@ function odRender() {
   });
   const box = $('od-items');
   box.replaceChildren();
-  if (od.loading) { box.appendChild(emptyEl('กำลังเปิดโฟลเดอร์…', true)); return; }
+  if (od.loading) { box.appendChild(emptyEl(t('กำลังเปิดโฟลเดอร์…'), true)); return; }
   if (!od.crumbs.length) return;
-  if (!od.items.length && !od.error) { box.appendChild(emptyEl('โฟลเดอร์นี้ว่าง')); return; }
+  if (!od.items.length && !od.error) { box.appendChild(emptyEl(t('โฟลเดอร์นี้ว่าง'))); return; }
   od.items.forEach((x) => {
     const row = el('button', 'od-row'); row.type = 'button';
-    row.append(el('span', 'od-ic', x.folder ? '📁' : odIcon(x.name)), el('span', 'od-name', x.name), el('span', 'meta', x.folder ? (x.count != null ? x.count + ' รายการ' : 'โฟลเดอร์') : odSize(x.size)));
+    row.append(el('span', 'od-ic', x.folder ? '📁' : odIcon(x.name)), el('span', 'od-name', x.name), el('span', 'meta', x.folder ? (x.count != null ? x.count + t(' รายการ') : t('โฟลเดอร์')) : odSize(x.size)));
     row.addEventListener('click', () => {
       if (x.folder) odOpen(od.crumbs.concat([{ name: x.name, id: x.id, url: x.url }]));
       else if (x.url) openInOneDrive(x.url, x.name, false);
@@ -231,7 +231,7 @@ function odRender() {
     const cur = od.crumbs[od.crumbs.length - 1];
     const folderUrl = cur.id ? (cur.url || null) : OD_WEB_ROOT;
     if (folderUrl) {
-      const b = el('button', 'link', IS_IOS ? 'เปิดแอป OneDrive' : 'เปิดโฟลเดอร์นี้ในแอป OneDrive');
+      const b = el('button', 'link', IS_IOS ? t('เปิดแอป OneDrive') : t('เปิดโฟลเดอร์นี้ในแอป OneDrive'));
       b.type = 'button'; b.addEventListener('click', () => openInOneDrive(folderUrl, cur.name, true)); box.appendChild(b);
     }
   }
@@ -244,11 +244,11 @@ function odRenderIndex() {
   const box = $('od-index');
   box.replaceChildren();
   if (od.indexError) { box.appendChild(emptyEl(od.indexError)); return; }
-  if (!od.index) { box.appendChild(emptyEl(od.indexLoading ? 'กำลังโหลดรายชื่อโฟลเดอร์งาน…' : '—', od.indexLoading)); return; }
+  if (!od.index) { box.appendChild(emptyEl(od.indexLoading ? t('กำลังโหลดรายชื่อโฟลเดอร์งาน…') : '—', od.indexLoading)); return; }
   const g = $('od-group').value;
   const q = $('od-q').value.trim().toLowerCase();
   const rows = od.index.filter((r) => (!g || r.group === g) && (!q || r.name.toLowerCase().includes(q)));
-  if (!rows.length) { box.appendChild(emptyEl('ไม่พบโฟลเดอร์ที่ตรงกับคำค้น')); return; }
+  if (!rows.length) { box.appendChild(emptyEl(t('ไม่พบโฟลเดอร์ที่ตรงกับคำค้น'))); return; }
   rows.slice(0, 100).forEach((r) => {
     const row = el('button', 'od-row'); row.type = 'button';
     const mid = el('span', 'od-name'); mid.append(el('span', null, r.name), el('span', 'meta', ' · ' + r.group));
@@ -256,7 +256,7 @@ function odRenderIndex() {
     row.addEventListener('click', () => window.UT_odJump(r));
     box.appendChild(row);
   });
-  if (rows.length > 100) box.appendChild(el('p', 'meta', 'แสดง 100 รายการแรก — พิมพ์ค้นหาให้แคบลง'));
+  if (rows.length > 100) box.appendChild(el('p', 'meta', t('แสดง 100 รายการแรก — พิมพ์ค้นหาให้แคบลง')));
 }
 
 async function odStart(force) {
@@ -280,7 +280,7 @@ $('btn-ms-save').addEventListener('click', () => {
   const tenantId = $('in-ms-tenant').value.trim();
   const msg = $('ms-msg');
   if (!clientId && !tenantId) { store.del(K_MSCFG); store.del(K_MSTOK); msg.hidden = true; toast('ลบการตั้งค่า Microsoft แล้ว'); odRender(); return; }
-  if (!isGuid(clientId) || !isGuid(tenantId)) { msg.textContent = 'Client ID และ Tenant ID ต้องเป็นรหัสรูปแบบ xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'; msg.hidden = false; return; }
+  if (!isGuid(clientId) || !isGuid(tenantId)) { msg.textContent = t('Client ID และ Tenant ID ต้องเป็นรหัสรูปแบบ xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'); msg.hidden = false; return; }
   const old = msCfg();
   store.set(K_MSCFG, JSON.stringify({ clientId, tenantId }));
   if (old.clientId !== clientId || old.tenantId !== tenantId) store.del(K_MSTOK);

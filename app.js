@@ -30,7 +30,7 @@ class AsanaError extends Error { constructor(status, msg) { super(msg); this.sta
 
 async function asana(path, opts = {}) {
   const token = store.get(K_TOKEN);
-  if (!token) throw new AsanaError(401, 'ยังไม่ได้ใส่ token');
+  if (!token) throw new AsanaError(401, t('ยังไม่ได้ใส่ token'));
   let res;
   try {
     res = await fetch(API + path, {
@@ -41,13 +41,13 @@ async function asana(path, opts = {}) {
       referrerPolicy: 'no-referrer',
     });
   } catch (e) {
-    throw new AsanaError(0, 'ต่อ Asana ไม่ได้ (เช็กอินเทอร์เน็ต)');
+    throw new AsanaError(0, t('ต่อ Asana ไม่ได้ (เช็กอินเทอร์เน็ต)'));
   }
   let json = null;
   try { json = await res.json(); } catch (e) { /* ignore */ }
   if (!res.ok) {
     const m = json && json.errors && json.errors[0] && json.errors[0].message;
-    throw new AsanaError(res.status, m || ('Asana ตอบกลับ ' + res.status));
+    throw new AsanaError(res.status, m || (t('Asana ตอบกลับ ') + res.status));
   }
   return json;
 }
@@ -67,7 +67,7 @@ const sinceIso = () => { const d = new Date(Date.now() - 14 * 864e5); return d.g
 async function chooseWorkspace() {
   const me = await asana('/users/me?opt_fields=name,workspaces.name');
   const wss = (me.data && me.data.workspaces) || [];
-  if (!wss.length) throw new AsanaError(0, 'บัญชีนี้ไม่มี workspace ใน Asana');
+  if (!wss.length) throw new AsanaError(0, t('บัญชีนี้ไม่มี workspace ใน Asana'));
   const saved = store.get(K_WS);
   const pick = wss.find((w) => w.gid === saved) || wss.find((w) => /uniqtek/i.test(w.name)) || wss[0];
   store.set(K_WS, pick.gid);
@@ -83,7 +83,7 @@ async function loadTasks() {
   for (let page = 0; page < 10 && path; page++) {
     const j = await asana(path);
     (j.data || []).forEach((t) => rows.push({
-      gid: String(t.gid), name: t.name || '(ไม่มีชื่อ)', due_on: t.due_on || null, done: !!t.completed, nsub: Number(t.num_subtasks) || 0, mineDone: false, waitingOn: '', parentGid: t.parent && t.parent.gid ? String(t.parent.gid) : null, parentName: (t.parent && t.parent.name) || '',
+      gid: String(t.gid), name: t.name || t('(ไม่มีชื่อ)'), due_on: t.due_on || null, done: !!t.completed, nsub: Number(t.num_subtasks) || 0, mineDone: false, waitingOn: '', parentGid: t.parent && t.parent.gid ? String(t.parent.gid) : null, parentName: (t.parent && t.parent.name) || '',
       project: (t.projects || []).map((p) => p.name).filter(Boolean).join(' · '),
       projs: (t.projects || []).filter((p) => p && p.gid).map((p) => ({ gid: String(p.gid), name: p.name || '' })),
       url: /^https:\/\/app\.asana\.com\//.test(t.permalink_url || '') ? t.permalink_url : null,
@@ -107,8 +107,8 @@ async function refresh() {
     state.loadedAt = new Date();
     loadDocs(state.tasks);
   } catch (e) {
-    if (e.status === 401) { showMsg('token ของ Asana ใช้ไม่ได้หรือหมดอายุ — แตะ ⚙ เพื่อใส่ใหม่'); }
-    else showMsg('โหลดงานไม่สำเร็จ: ' + e.message);
+    if (e.status === 401) { showMsg(t('token ของ Asana ใช้ไม่ได้หรือหมดอายุ — แตะ ⚙ เพื่อใส่ใหม่')); }
+    else showMsg(t('โหลดงานไม่สำเร็จ: ') + e.message);
   } finally {
     busy(-1);
     renderAll();
@@ -127,7 +127,7 @@ function stepsOf(subs) {
   return subs.filter((s) => !s.is_rendered_as_separator).map((s) => {
     const rejected = s.resource_subtype === 'approval' && (s.approval_status === 'rejected' || s.approval_status === 'changes_requested');
     const done = !rejected && (!!s.completed || (s.resource_subtype === 'approval' && s.approval_status === 'approved'));
-    return { name: (s.name || '').trim() || '(ไม่มีชื่อ)', who: (s.assignee && s.assignee.name) || '', whoGid: s.assignee ? String(s.assignee.gid) : '', done, rejected };
+    return { name: (s.name || '').trim() || t('(ไม่มีชื่อ)'), who: (s.assignee && s.assignee.name) || '', whoGid: s.assignee ? String(s.assignee.gid) : '', done, rejected };
   });
 }
 
@@ -172,12 +172,12 @@ function trailEl(doc) {
   const box = el('div', 'trail');
   const total = doc.steps.length;
   let head;
-  if (doc.completed) head = el('div', 'trail-head ok', '✓ เอกสารเสร็จครบทุกขั้นแล้ว');
-  else if (doc.current) head = el('div', 'trail-head' + (doc.current.rejected ? ' late' : ''), (doc.current.rejected ? '✗ ถูกตีกลับที่: ' : '📍 ตอนนี้ถึง: ') + doc.current.name + (doc.current.who ? ' · ' + doc.current.who : ''));
-  else head = el('div', 'trail-head ok', '✓ ผ่านครบทุกขั้น รอปิดงาน');
+  if (doc.completed) head = el('div', 'trail-head ok', t('✓ เอกสารเสร็จครบทุกขั้นแล้ว'));
+  else if (doc.current) head = el('div', 'trail-head' + (doc.current.rejected ? ' late' : ''), (doc.current.rejected ? t('✗ ถูกตีกลับที่: ') : t('📍 ตอนนี้ถึง: ')) + doc.current.name + (doc.current.who ? ' · ' + doc.current.who : ''));
+  else head = el('div', 'trail-head ok', t('✓ ผ่านครบทุกขั้น รอปิดงาน'));
   const bar = el('div', 'trail-bar'); const fill = el('span'); fill.style.setProperty('width', (total ? Math.round((doc.passed / total) * 100) : 0) + '%'); bar.appendChild(fill);
   const det = el('details', 'trail-steps');
-  det.appendChild(el('summary', null, 'ผ่านแล้ว ' + doc.passed + '/' + total + ' ขั้น · ดูรายชื่อทุกขั้น'));
+  det.appendChild(el('summary', null, t('ผ่านแล้ว ') + doc.passed + '/' + total + t(' ขั้น · ดูรายชื่อทุกขั้น')));
   const ol = el('ol');
   doc.steps.forEach((s) => {
     const st = s.done ? 'done' : s.rejected ? 'rej' : (s === doc.current ? 'cur' : 'todo');
@@ -199,10 +199,10 @@ async function setCompleted(t, completed) {
   try {
     await asana('/tasks/' + encodeURIComponent(t.gid), { method: 'PUT', body: { data: { completed } } });
     t.done = completed;
-    toast(completed ? 'ปิดงานใน Asana แล้ว ✓ · ติ๊กงานอื่นต่อได้เลย' : 'เปิดงานใหม่ใน Asana แล้ว');
+    toast(completed ? t('ปิดงานใน Asana แล้ว ✓ · ติ๊กงานอื่นต่อได้เลย') : t('เปิดงานใหม่ใน Asana แล้ว'));
     document.dispatchEvent(new CustomEvent('ut-tick', { detail: { completed } }));
   } catch (e) {
-    toast(e.status === 403 ? 'ไม่มีสิทธิ์แก้งานนี้ใน Asana' : 'บันทึกใน Asana ไม่สำเร็จ ลองอีกครั้ง');
+    toast(e.status === 403 ? t('ไม่มีสิทธิ์แก้งานนี้ใน Asana') : t('บันทึกใน Asana ไม่สำเร็จ ลองอีกครั้ง'));
   } finally {
     state.pending.delete(t.gid);
     renderAll();
@@ -230,23 +230,23 @@ function taskEl(r) {
   const row = el('div', 'task' + (r.shownDone ? ' isdone' : ''));
   const box = el('input', 'ck');
   box.type = 'checkbox'; box.checked = !!r.shownDone; box.disabled = r.busy;
-  box.setAttribute('aria-label', (r.shownDone ? 'เปิดงานใหม่: ' : 'ปิดงาน: ') + r.name);
+  box.setAttribute('aria-label', (r.shownDone ? t('เปิดงานใหม่: ') : t('ปิดงาน: ')) + r.name);
   box.addEventListener('change', () => { const t = state.tasks.find((x) => x.gid === r.gid); if (t) setCompleted(t, box.checked); });
   const mid = el('div');
   const nm = el('div', 'tname');
   if (r.url) { const a = el('a', null, r.name); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; nm.appendChild(a); } else nm.textContent = r.name;
   mid.append(nm, el('div', 'proj', r.project || '—'));
-  if (r.parentGid && r.parentName) mid.appendChild(el('div', 'proj', '↳ ในเอกสาร: ' + r.parentName));
-  if (r.mineDone && !r.shownDone) mid.appendChild(el('div', 'waitnote', '✓ ส่วนของฉันเสร็จแล้ว'));
+  if (r.parentGid && r.parentName) mid.appendChild(el('div', 'proj', t('↳ ในเอกสาร: ') + r.parentName));
+  if (r.mineDone && !r.shownDone) mid.appendChild(el('div', 'waitnote', t('✓ ส่วนของฉันเสร็จแล้ว')));
   const doc = state.docs.get(r.parentGid || r.gid);
   if (doc && doc.steps.length) mid.appendChild(trailEl(doc));
   const due = el('div', 'due');
   due.appendChild(el('div', null, fmtDate(r.due_on)));
   let st = '', cls = '';
-  if (r.shownDone) { st = 'เสร็จแล้ว'; cls = 'ok'; }
-  else if (r.days !== null && r.days < 0) { st = 'เลยมา ' + (-r.days) + ' วัน'; cls = 'late'; }
-  else if (r.days === 0) { st = 'วันนี้'; cls = 'soon'; }
-  else if (r.days !== null && r.days <= 30) { st = 'อีก ' + r.days + ' วัน'; cls = r.days <= 14 ? 'soon' : ''; }
+  if (r.shownDone) { st = t('เสร็จแล้ว'); cls = 'ok'; }
+  else if (r.days !== null && r.days < 0) { st = t('เลยมา ') + (-r.days) + t(' วัน'); cls = 'late'; }
+  else if (r.days === 0) { st = t('วันนี้'); cls = 'soon'; }
+  else if (r.days !== null && r.days <= 30) { st = t('อีก ') + r.days + t(' วัน'); cls = r.days <= 14 ? 'soon' : ''; }
   if (r.mineDone && !r.shownDone) cls = '';
   if (st) due.appendChild(el('span', 'pill ' + cls, st));
   row.append(box, mid, due);
@@ -256,13 +256,13 @@ function taskEl(r) {
 function fillList(id, rows, emptyText) {
   const box = $(id);
   box.replaceChildren();
-  if (state.loading && !state.loadedAt) { box.appendChild(emptyEl('กำลังโหลด…', true)); return; }
-  if (!store.get(K_TOKEN)) { box.appendChild(emptyEl('ยังไม่ได้เชื่อม Asana — แตะ ⚙ ด้านบน')); return; }
+  if (state.loading && !state.loadedAt) { box.appendChild(emptyEl(t('กำลังโหลด…'), true)); return; }
+  if (!store.get(K_TOKEN)) { box.appendChild(emptyEl(t('ยังไม่ได้เชื่อม Asana — แตะ ⚙ ด้านบน'))); return; }
   if (!rows.length) { box.appendChild(emptyEl(emptyText)); return; }
   const all = state.expanded.has(id);
   (all ? rows : rows.slice(0, SHOW_FIRST)).forEach((r) => box.appendChild(taskEl(r)));
   if (rows.length > SHOW_FIRST) {
-    const b = el('button', 'btn ghost more', all ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + rows.length + ')');
+    const b = el('button', 'btn ghost more', all ? t('แสดงน้อยลง') : t('แสดงทั้งหมด (') + rows.length + ')');
     b.type = 'button';
     b.addEventListener('click', () => { if (all) state.expanded.delete(id); else state.expanded.add(id); renderAll(); });
     box.appendChild(b);
@@ -282,7 +282,7 @@ function renderAll() {
   set('n-nodate', count('nodate')); set('n-done', v.filter((r) => r.done).length); set('n-waiting', waiting.length);
 
   const projects = new Map();
-  openP.forEach((r) => ((r.projs && r.projs.length) ? r.projs : [{ gid: '', name: '(ไม่มีโปรเจกต์)' }]).forEach((p) => {
+  openP.forEach((r) => ((r.projs && r.projs.length) ? r.projs : [{ gid: '', name: t('(ไม่มีโปรเจกต์)') }]).forEach((p) => {
     const key = p.gid || 'none';
     const o = projects.get(key) || { gid: p.gid, name: p.name, open: 0, overdue: 0, soon: 0, next: null, rows: [] };
     if (!r.done) { o.open++; if (r.bucket === 'overdue') o.overdue++; if (r.bucket === 'soon') o.soon++; }
@@ -293,20 +293,20 @@ function renderAll() {
 
   const lede = $('lede');
   lede.replaceChildren();
-  if (!store.get(K_TOKEN)) lede.textContent = 'เริ่มต้น: แตะ ⚙ แล้วใส่ Personal Access Token ของ Asana';
-  else if (!ready) lede.textContent = 'กำลังโหลดงานจาก Asana…';
+  if (!store.get(K_TOKEN)) lede.textContent = t('เริ่มต้น: แตะ ⚙ แล้วใส่ Personal Access Token ของ Asana');
+  else if (!ready) lede.textContent = t('กำลังโหลดงานจาก Asana…');
   else {
     const b = (n) => el('b', null, String(n));
-    lede.append('ตอนนี้คุณมีงานที่เลยกำหนด ', b(count('overdue')), ' งาน และครบกำหนดใน 14 วันข้างหน้า ', b(count('soon')), ' งาน กระจายอยู่ใน ', b(projects.size), ' โปรเจกต์');
-    if (waiting.length) lede.append(' · ส่วนของคุณเสร็จแล้วรอคนอื่นอีก ', b(waiting.length), ' งาน');
-    if (state.subLoading) lede.append(' · กำลังเช็กงานย่อย…');
+    lede.append(t('ตอนนี้คุณมีงานที่เลยกำหนด '), b(count('overdue')), t(' งาน และครบกำหนดใน 14 วันข้างหน้า '), b(count('soon')), t(' งาน กระจายอยู่ใน '), b(projects.size), t(' โปรเจกต์'));
+    if (waiting.length) lede.append(t(' · ส่วนของคุณเสร็จแล้วรอคนอื่นอีก '), b(waiting.length), t(' งาน'));
+    if (state.subLoading) lede.append(t(' · กำลังเช็กงานย่อย…'));
   }
 
   const byDays = (a, b) => (a.days - b.days) || a.gid.localeCompare(b.gid);
-  fillList('list-overdue', openP.filter((r) => r.bucket === 'overdue').sort((a, b) => (b.days - a.days) || a.gid.localeCompare(b.gid)), 'ไม่มีงานเลยกำหนด 🎉');
-  fillList('list-upcoming', openP.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), 'ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า');
-  fillList('list-nodate', openP.filter((r) => r.bucket === 'nodate'), 'ทุกงานมีวันครบกำหนดแล้ว');
-  fillList('list-later', openP.filter((r) => r.bucket === 'later').sort(byDays), 'ไม่มีงานที่ครบกำหนดหลัง 30 วัน');
+  fillList('list-overdue', openP.filter((r) => r.bucket === 'overdue').sort((a, b) => (b.days - a.days) || a.gid.localeCompare(b.gid)), t('ไม่มีงานเลยกำหนด 🎉'));
+  fillList('list-upcoming', openP.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), t('ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า'));
+  fillList('list-nodate', openP.filter((r) => r.bucket === 'nodate'), t('ทุกงานมีวันครบกำหนดแล้ว'));
+  fillList('list-later', openP.filter((r) => r.bucket === 'later').sort(byDays), t('ไม่มีงานที่ครบกำหนดหลัง 30 วัน'));
   // ติดตามเอกสาร: แบ่ง 3 กลุ่ม — กำลังดำเนินการ / ถูกตีกลับ (พับเก็บได้) / ผ่านครบแล้ว (พับเก็บได้)
   const me = store.get(K_ME);
   const allDocs = Array.from(state.docs.values()).filter((d) => d.steps.length);
@@ -321,37 +321,37 @@ function renderAll() {
     const nm = el('div', 'tname');
     if (d.url) { const a = el('a', null, d.name); a.href = d.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; nm.appendChild(a); } else nm.textContent = d.name;
     row.appendChild(nm);
-    if (d.current && d.current.whoGid === me && !d.completed) row.appendChild(el('div', 'waitnote late-t', '⚠ ขั้นนี้รอคุณอยู่'));
+    if (d.current && d.current.whoGid === me && !d.completed) row.appendChild(el('div', 'waitnote late-t', t('⚠ ขั้นนี้รอคุณอยู่')));
     row.appendChild(trailEl(d));
     return row;
   };
   const fillDocs = (box, list, key, emptyText) => {
     box.replaceChildren();
-    if (!ready) { box.appendChild(emptyEl(state.loading ? 'กำลังโหลด…' : '—', !!state.loading)); return; }
-    if (!list.length) { box.appendChild(emptyEl(state.subLoading ? 'กำลังเช็กเส้นทางเอกสาร…' : emptyText, state.subLoading)); return; }
+    if (!ready) { box.appendChild(emptyEl(state.loading ? t('กำลังโหลด…') : '—', !!state.loading)); return; }
+    if (!list.length) { box.appendChild(emptyEl(state.subLoading ? t('กำลังเช็กเส้นทางเอกสาร…') : emptyText, state.subLoading)); return; }
     const all = state.expanded.has(key);
     (all ? list : list.slice(0, SHOW_FIRST)).forEach((d) => box.appendChild(docRow(d)));
     if (list.length > SHOW_FIRST) {
-      const b = el('button', 'btn ghost more', all ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + list.length + ')'); b.type = 'button';
+      const b = el('button', 'btn ghost more', all ? t('แสดงน้อยลง') : t('แสดงทั้งหมด (') + list.length + ')'); b.type = 'button';
       b.addEventListener('click', () => { if (all) state.expanded.delete(key); else state.expanded.add(key); renderAll(); });
       box.appendChild(b);
     }
   };
   const mineFirst = (a, b) => ((b.current && b.current.whoGid === me) - (a.current && a.current.whoGid === me)) || (a.passed / (a.steps.length || 1)) - (b.passed / (b.steps.length || 1)) || a.name.localeCompare(b.name);
-  fillDocs($('list-docs'), inProg.sort(mineFirst), 'list-docs', 'ไม่มีเอกสารที่กำลังเดินเรื่อง');
-  fillDocs($('list-docs-rej'), rejected.sort(mineFirst), 'list-docs-rej', 'ไม่มีเอกสารที่ถูกตีกลับ');
-  fillDocs($('list-docs-done'), passedDocs.sort((a, b) => a.name.localeCompare(b.name)), 'list-docs-done', 'ยังไม่มีเอกสารที่ผ่านครบ');
+  fillDocs($('list-docs'), inProg.sort(mineFirst), 'list-docs', t('ไม่มีเอกสารที่กำลังเดินเรื่อง'));
+  fillDocs($('list-docs-rej'), rejected.sort(mineFirst), 'list-docs-rej', t('ไม่มีเอกสารที่ถูกตีกลับ'));
+  fillDocs($('list-docs-done'), passedDocs.sort((a, b) => a.name.localeCompare(b.name)), 'list-docs-done', t('ยังไม่มีเอกสารที่ผ่านครบ'));
   $('n-docs-rej').textContent = ready ? String(rejected.length) : '—';
   $('n-docs-done').textContent = ready ? String(passedDocs.length) : '—';
   $('box-docs-rej').classList.toggle('has', rejected.length > 0);
 
-  fillList('list-waiting', waiting.sort((a, b) => ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.gid.localeCompare(b.gid)), state.subLoading ? 'กำลังเช็กงานย่อย…' : 'ไม่มีงานที่รอคนอื่น');
-  fillList('list-done', v.filter((r) => placed(r)).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), 'ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา');
+  fillList('list-waiting', waiting.sort((a, b) => ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.gid.localeCompare(b.gid)), state.subLoading ? t('กำลังเช็กงานย่อย…') : t('ไม่มีงานที่รอคนอื่น'));
+  fillList('list-done', v.filter((r) => placed(r)).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), t('ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา'));
 
   const pl = $('list-projects');
   pl.replaceChildren();
-  if (!ready) pl.appendChild(emptyEl(state.loading ? 'กำลังโหลด…' : '—', !!state.loading));
-  else if (!projects.size) pl.appendChild(emptyEl('ไม่มีงานค้าง'));
+  if (!ready) pl.appendChild(emptyEl(state.loading ? t('กำลังโหลด…') : '—', !!state.loading));
+  else if (!projects.size) pl.appendChild(emptyEl(t('ไม่มีงานค้าง')));
   else {
     const plist = Array.from(projects.values()).sort((a, b) => (b.overdue - a.overdue) || (b.soon - a.soon) || (b.open - a.open) || a.name.localeCompare(b.name));
     const allP = state.expanded.has('list-projects');
@@ -362,31 +362,31 @@ function renderAll() {
       det.open = state.expanded.has(key);
       det.addEventListener('toggle', () => { if (det.open) state.expanded.add(key); else state.expanded.delete(key); });
       const sm = el('summary');
-      const l = el('div'); l.append(el('div', 'pname', p.name), el('div', 'meta', p.next ? 'ครบกำหนดถัดไป ' + fmtDate(p.next) : ''));
+      const l = el('div'); l.append(el('div', 'pname', p.name), el('div', 'meta', p.next ? t('ครบกำหนดถัดไป ') + fmtDate(p.next) : ''));
       const r = el('div', 'cnt');
-      r.append(el('div', null, 'ค้าง ' + p.open));
-      if (p.overdue) r.appendChild(el('span', 'pill late', 'เลย ' + p.overdue));
-      else if (p.soon) r.appendChild(el('span', 'pill soon', '14 วัน ' + p.soon));
+      r.append(el('div', null, t('ค้าง ') + p.open));
+      if (p.overdue) r.appendChild(el('span', 'pill late', t('เลย ') + p.overdue));
+      else if (p.soon) r.appendChild(el('span', 'pill soon', t('14 วัน ') + p.soon));
       sm.append(l, r);
       det.appendChild(sm);
       const body = el('div', 'proj-body');
       const acts = el('div', 'row');
-      if (p.gid) { const a = el('a', 'btn ghost sm', 'เปิดโปรเจกต์ใน Asana ↗'); a.href = 'https://app.asana.com/0/' + encodeURIComponent(p.gid) + '/list'; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.appendChild(a); }
+      if (p.gid) { const a = el('a', 'btn ghost sm', t('เปิดโปรเจกต์ใน Asana ↗')); a.href = 'https://app.asana.com/0/' + encodeURIComponent(p.gid) + '/list'; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.appendChild(a); }
       const hit = window.UT_odFind ? window.UT_odFind(p.name) : null;
-      if (hit) { const b = el('button', 'btn ghost sm', '📁 โฟลเดอร์ใน OneDrive'); b.type = 'button'; b.addEventListener('click', () => window.UT_odJump(hit)); acts.appendChild(b); }
+      if (hit) { const b = el('button', 'btn ghost sm', t('📁 โฟลเดอร์ใน OneDrive')); b.type = 'button'; b.addEventListener('click', () => window.UT_odJump(hit)); acts.appendChild(b); }
       if (acts.childNodes.length) body.appendChild(acts);
       p.rows.sort((x, y) => ((x.days ?? 1e9) - (y.days ?? 1e9)) || x.gid.localeCompare(y.gid)).forEach((t) => body.appendChild(taskEl(t)));
       det.appendChild(body);
       pl.appendChild(det);
     });
     if (plist.length > SHOW_FIRST) {
-      const b = el('button', 'btn ghost more', allP ? 'แสดงน้อยลง' : 'แสดงทั้งหมด (' + plist.length + ')'); b.type = 'button';
+      const b = el('button', 'btn ghost more', allP ? t('แสดงน้อยลง') : t('แสดงทั้งหมด (') + plist.length + ')'); b.type = 'button';
       b.addEventListener('click', () => { if (allP) state.expanded.delete('list-projects'); else state.expanded.add('list-projects'); renderAll(); });
       pl.appendChild(b);
     }
   }
 
-  $('updated').textContent = APP_VERSION + ' · ' + (state.loadedAt ? 'อัปเดต ' + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + ' น.' : '');
+  $('updated').textContent = APP_VERSION + ' · ' + (state.loadedAt ? t('อัปเดต ') + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + t(' น.') : '');
 }
 
 // ---------- ข้อความ ----------
@@ -398,7 +398,7 @@ function toast(text) { const t = $('toast'); t.textContent = text; t.hidden = fa
 function openSettings() {
   const d = $('settings');
   $('in-token').value = '';
-  $('in-token').placeholder = store.get(K_TOKEN) ? '•••••••• (ใส่ใหม่เพื่อเปลี่ยน)' : '2/1234…';
+  $('in-token').placeholder = store.get(K_TOKEN) ? t('•••••••• (ใส่ใหม่เพื่อเปลี่ยน)') : '2/1234…';
   $('set-msg').hidden = true;
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
 }
@@ -407,7 +407,7 @@ async function saveSettings() {
   const v = $('in-token').value.trim();
   const msg = $('set-msg');
   if (v) { store.set(K_TOKEN, v); store.del(K_WS); }
-  if (!store.get(K_TOKEN)) { msg.textContent = 'ใส่ token ก่อน'; msg.hidden = false; return; }
+  if (!store.get(K_TOKEN)) { msg.textContent = t('ใส่ token ก่อน'); msg.hidden = false; return; }
   const wsSel = $('in-ws');
   if (!v && wsSel.value) store.set(K_WS, wsSel.value);
   msg.hidden = true;
@@ -416,13 +416,14 @@ async function saveSettings() {
     const { me, wss, ws } = await chooseWorkspace();
     wsSel.replaceChildren(...wss.map((w) => { const o = el('option', null, w.name); o.value = w.gid; o.selected = w.gid === ws.gid; return o; }));
     $('ws-wrap').hidden = wss.length < 2;
-    $('hello').textContent = '…สวัสดี ' + (me.name || '') + ' งานวันนี้รออยู่แล้ว';
+    $('hello').textContent = t('…สวัสดี ') + (me.name || '') + t(' งานวันนี้รออยู่แล้ว');
+    $('hello').dataset.name = me.name || '';
     $('settings').close();
     toast('เชื่อมต่อ Asana แล้ว');
     state.loadedAt = null;
     refresh();
   } catch (e) {
-    msg.textContent = e.status === 401 ? 'token ไม่ถูกต้อง ลองคัดลอกใหม่' : 'เชื่อมต่อไม่สำเร็จ: ' + e.message;
+    msg.textContent = e.status === 401 ? t('token ไม่ถูกต้อง ลองคัดลอกใหม่') : t('เชื่อมต่อไม่สำเร็จ: ') + e.message;
     msg.hidden = false;
   } finally { busy(-1); }
 }
@@ -457,7 +458,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;

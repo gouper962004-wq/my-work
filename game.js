@@ -27,21 +27,21 @@
     { e: '⭐', w: 3, pts: 5, good: true, star: true },
     { e: '☕', w: 5, pts: 0, good: true, coffee: true },
     { e: '💜', w: 2, pts: 0, good: true, heart: true },
-    { e: '🐛', w: 13, bad: true, why: 'โดนบั๊ก!' },
-    { e: '🔥', w: 11, bad: true, why: 'งานไฟลนก้น!' },
-    { e: '⏰', w: 6, bad: true, why: 'เลยกำหนด!' },
+    { e: '🐛', w: 13, bad: true, why: t('โดนบั๊ก!') },
+    { e: '🔥', w: 11, bad: true, why: t('งานไฟลนก้น!') },
+    { e: '⏰', w: 6, bad: true, why: t('เลยกำหนด!') },
   ];
   const TOTAL_W = ITEMS.reduce((a, b) => a + b.w, 0);
   const pickItem = () => { let r = Math.random() * TOTAL_W; for (const it of ITEMS) { if ((r -= it.w) < 0) return it; } return ITEMS[0]; };
 
   const LINES = {
-    start: ['ลุย! เก็บงานให้หมด 💪', 'ระวังบั๊กนะ!', 'พร้อมแล้วไปกัน'],
-    combo: ['คอมโบ! ×2 🔥', 'มือไวมาก!', 'ไม่พลาดเลย!'],
-    milestone: ['เก่งมาก!', 'งานลดลงเรื่อย ๆ', 'สุดยอด! ไปต่อ', 'นี่สิตัวจริง ✨'],
-    hurt: ['โอ๊ย!', 'เจ็บนะ…', 'ระวังหน่อย!'],
-    coffee: ['กาแฟ! เวลาช้าลง ☕'],
-    star: ['⭐ ดาวพลัง! ล้างของไม่ดีทั้งหมด'],
-    heart: ['ได้หัวใจเพิ่ม 💜'],
+    start: [t('ลุย! เก็บงานให้หมด 💪'), t('ระวังบั๊กนะ!'), t('พร้อมแล้วไปกัน')],
+    combo: [t('คอมโบ! ×2 🔥'), t('มือไวมาก!'), t('ไม่พลาดเลย!')],
+    milestone: [t('เก่งมาก!'), t('งานลดลงเรื่อย ๆ'), t('สุดยอด! ไปต่อ'), t('นี่สิตัวจริง ✨')],
+    hurt: [t('โอ๊ย!'), t('เจ็บนะ…'), t('ระวังหน่อย!')],
+    coffee: [t('กาแฟ! เวลาช้าลง ☕')],
+    star: [t('⭐ ดาวพลัง! ล้างของไม่ดีทั้งหมด')],
+    heart: [t('ได้หัวใจเพิ่ม 💜')],
   };
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -80,35 +80,35 @@
     const k = el('img', 'gp-kuro'); k.alt = ''; k.src = kind === 'over' ? 'img/kuro-working.png' : 'img/kuro-team.png';
     panel.appendChild(k);
     if (kind === 'start') {
-      panel.append(el('h2', '', 'คุโระเก็บงาน'),
-        el('p', 'gp-how', 'ลากนิ้วซ้าย-ขวาให้คุโระรับงานที่ตกลงมา'),
-        el('p', 'gp-legend', '📄📋 +1 · ✅ +2 · ⭐ +5 ล้างของไม่ดี · ☕ เวลาช้าลง · 💜 หัวใจ'),
-        el('p', 'gp-legend bad', 'หลบ 🐛 บั๊ก · 🔥 งานไฟลนก้น · ⏰ เลยกำหนด'),
-        el('p', 'gp-best', 'คะแนนสูงสุด: ' + best));
+      panel.append(el('h2', '', t('คุโระเก็บงาน')),
+        el('p', 'gp-how', t('ลากนิ้วซ้าย-ขวาให้คุโระรับงานที่ตกลงมา')),
+        el('p', 'gp-legend', t('📄📋 +1 · ✅ +2 · ⭐ +5 ล้างของไม่ดี · ☕ เวลาช้าลง · 💜 หัวใจ')),
+        el('p', 'gp-legend bad', t('หลบ 🐛 บั๊ก · 🔥 งานไฟลนก้น · ⏰ เลยกำหนด')),
+        el('p', 'gp-best', t('คะแนนสูงสุด: ') + best));
     } else if (kind === 'pause') {
-      panel.append(el('h2', '', 'พักเกม'), el('p', 'gp-how', 'คะแนนตอนนี้ ' + S.score));
+      panel.append(el('h2', '', t('พักเกม')), el('p', 'gp-how', t('คะแนนตอนนี้ ') + S.score));
     } else {
       const nb = S.score > 0 && S.score >= best && S.newBest;
-      panel.append(el('h2', '', nb ? '🎉 สถิติใหม่!' : 'จบเกม'),
-        el('p', 'gp-score', S.score + ' คะแนน'),
-        el('p', 'gp-best', 'คะแนนสูงสุด: ' + best),
+      panel.append(el('h2', '', nb ? t('🎉 สถิติใหม่!') : t('จบเกม')),
+        el('p', 'gp-score', S.score + t(' คะแนน')),
+        el('p', 'gp-best', t('คะแนนสูงสุด: ') + best),
         el('p', 'gp-how', overLine(S.score)));
     }
     const row = el('div', 'row gp-row');
-    const go = el('button', 'btn', kind === 'pause' ? 'เล่นต่อ' : kind === 'over' ? 'เล่นอีกครั้ง' : 'เริ่มเล่น');
+    const go = el('button', 'btn', kind === 'pause' ? t('เล่นต่อ') : kind === 'over' ? t('เล่นอีกครั้ง') : t('เริ่มเล่น'));
     go.type = 'button';
     go.addEventListener('click', (e) => { e.stopPropagation(); kind === 'pause' ? resume() : start(); });
-    const quit = el('button', 'btn ghost', 'ออก'); quit.type = 'button';
+    const quit = el('button', 'btn ghost', t('ออก')); quit.type = 'button';
     quit.addEventListener('click', (e) => { e.stopPropagation(); close(); });
     row.append(go, quit); panel.appendChild(row);
     setTimeout(() => go.focus(), 50);
   }
   function overLine(s) {
-    if (s >= 200) return 'ระดับหัวหน้าทีมเลยนะเนี่ย 👑';
-    if (s >= 100) return 'เก่งมาก! งานไม่มีค้างแน่นอน';
-    if (s >= 50) return 'ดีเลย! อีกนิดก็ทะลุร้อย';
-    if (s >= 20) return 'กำลังมาแรง ลองอีกรอบ!';
-    return 'อุ่นเครื่องก่อน รอบหน้าเอาใหม่ 💪';
+    if (s >= 200) return t('ระดับหัวหน้าทีมเลยนะเนี่ย 👑');
+    if (s >= 100) return t('เก่งมาก! งานไม่มีค้างแน่นอน');
+    if (s >= 50) return t('ดีเลย! อีกนิดก็ทะลุร้อย');
+    if (s >= 20) return t('กำลังมาแรง ลองอีกรอบ!');
+    return t('อุ่นเครื่องก่อน รอบหน้าเอาใหม่ 💪');
   }
 
   // ---------- เริ่ม / หยุด ----------
@@ -214,7 +214,7 @@
       if (S.lives <= 0) gameOver();
       return;
     }
-    if (it.coffee) { S.slow = 5; float(x, S.py, 'ช้าลง ☕', '#ffc56b'); say(rand(LINES.coffee)); FX('smile', 'tap'); S.mood = 'happy'; S.moodT = 0.5; return; }
+    if (it.coffee) { S.slow = 5; float(x, S.py, t('ช้าลง ☕'), '#ffc56b'); say(rand(LINES.coffee)); FX('smile', 'tap'); S.mood = 'happy'; S.moodT = 0.5; return; }
     if (it.heart) { S.lives = Math.min(5, S.lives + 1); float(x, S.py, '+💜', '#9b7bff'); say(rand(LINES.heart)); FX('grin', 'success'); hud(); return; }
     S.combo++;
     const mult = S.combo >= 10 ? 2 : 1;
@@ -257,7 +257,7 @@
     if (S.slow > 0) { ctx.font = '18px ' + EMOJI; ctx.textAlign = 'center'; ctx.fillText('☕', S.px + S.pw * 0.45, S.py + 6); }
   }
   function bubble(text) {
-    ctx.font = '600 14px system-ui,-apple-system,"Noto Sans Thai",sans-serif';
+    ctx.font = '600 14px system-ui,-apple-system,"Noto Sans Thai","Noto Sans Lao","Lao Sangam MN",sans-serif';
     const w = Math.min(W - 24, ctx.measureText(text).width + 24), h = 30;
     let x = Math.min(Math.max(S.px - w / 2, 12), W - w - 12), y = S.py - h - 14;
     ctx.globalAlpha = Math.min(1, S.saidT * 2);
@@ -284,7 +284,7 @@
     drawKuro();
     for (const f of S.floats) {
       ctx.globalAlpha = Math.max(0, f.a); ctx.fillStyle = f.color;
-      ctx.font = '700 18px system-ui,-apple-system,"Noto Sans Thai",sans-serif'; ctx.fillText(f.text, f.x, f.y);
+      ctx.font = '700 18px system-ui,-apple-system,"Noto Sans Thai","Noto Sans Lao","Lao Sangam MN",sans-serif'; ctx.fillText(f.text, f.x, f.y);
     }
     ctx.globalAlpha = 1;
     if (S.combo >= 5) {
@@ -308,7 +308,7 @@
   function offlineHint() {
     openBtn.classList.add('pulse');
     const b = $('hello');
-    if (b) b.textContent = 'ไม่มีเน็ตอยู่… เล่นเกมรอกับคุโระไหม? 🎮';
+    if (b) b.textContent = t('ไม่มีเน็ตอยู่… เล่นเกมรอกับคุโระไหม? 🎮');
   }
   window.addEventListener('offline', offlineHint);
   window.addEventListener('online', () => openBtn.classList.remove('pulse'));

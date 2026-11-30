@@ -5,7 +5,7 @@
 // =============================================================
 
 const K_ST = 'ut_stations_v1';
-const ST_STATUS = { ok: ['ปกติ', 'ok'], issue: ['มีปัญหา', 'late'], offline: ['ขาดการส่งข้อมูล', 'late'], repair: ['รอซ่อม / กำลังซ่อม', 'soon'], unknown: ['ยังไม่ได้เช็ก', ''] };
+const ST_STATUS = { ok: [t('ปกติ'), 'ok'], issue: [t('มีปัญหา'), 'late'], offline: [t('ขาดการส่งข้อมูล'), 'late'], repair: [t('รอซ่อม / กำลังซ่อม'), 'soon'], unknown: [t('ยังไม่ได้เช็ก'), ''] };
 const ST_RANK = { offline: 0, issue: 1, repair: 2, unknown: 3, ok: 4 };
 const st = { list: [], confirmDel: new Set() };
 
@@ -25,28 +25,28 @@ function stRender() {
 
   const box = $('s-list');
   box.replaceChildren();
-  if (!st.list.length) { box.appendChild(emptyEl('ยังไม่มีสถานี — เพิ่มสถานีแรกจากฟอร์มด้านล่าง')); return; }
+  if (!st.list.length) { box.appendChild(emptyEl(t('ยังไม่มีสถานี — เพิ่มสถานีแรกจากฟอร์มด้านล่าง'))); return; }
   st.list.slice().sort((a, b) => ((ST_RANK[a.status] ?? 3) - (ST_RANK[b.status] ?? 3)) || a.project.localeCompare(b.project) || a.sname.localeCompare(b.sname)).forEach((s) => {
     const card = el('div', 'st-row');
     const head = el('div', 'st-head');
     const left = el('div');
     left.append(el('div', 'st-name', s.sname), el('div', 'meta', [s.project, s.stype, s.note].filter(Boolean).join(' · ') || '—'));
-    if (/^https:\/\//.test(s.link || '')) { const a = el('a', 'meta', 'เปิดใน datasphere ↗'); a.href = s.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; left.appendChild(a); }
+    if (/^https:\/\//.test(s.link || '')) { const a = el('a', 'meta', t('เปิดใน datasphere ↗')); a.href = s.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; left.appendChild(a); }
     const stt = ST_STATUS[s.status] || ST_STATUS.unknown;
     head.append(left, el('span', 'pill ' + stt[1], stt[0]));
     const ctl = el('div', 'st-ctl');
-    const sel = el('select'); sel.setAttribute('aria-label', 'สถานะของ ' + s.sname);
+    const sel = el('select'); sel.setAttribute('aria-label', t('สถานะของ ') + s.sname);
     Object.keys(ST_STATUS).forEach((k) => { const o = el('option', null, ST_STATUS[k][0]); o.value = k; o.selected = k === s.status; sel.appendChild(o); });
     sel.addEventListener('change', () => { s.status = sel.value; s.checked = stToday(); stSave(); stRender(); toast('บันทึกสถานะแล้ว'); });
-    const chk = el('button', 'btn ghost sm', 'เช็กแล้ววันนี้'); chk.type = 'button';
+    const chk = el('button', 'btn ghost sm', t('เช็กแล้ววันนี้')); chk.type = 'button';
     chk.addEventListener('click', () => { s.checked = stToday(); stSave(); stRender(); toast('บันทึกว่าเช็กแล้ว'); });
-    const del = el('button', 'link danger', st.confirmDel.has(s.id) ? 'ยืนยันลบ?' : 'ลบ'); del.type = 'button';
+    const del = el('button', 'link danger', st.confirmDel.has(s.id) ? t('ยืนยันลบ?') : t('ลบ')); del.type = 'button';
     del.addEventListener('click', () => {
       if (!st.confirmDel.has(s.id)) { st.confirmDel.add(s.id); stRender(); setTimeout(() => { if (st.confirmDel.delete(s.id)) stRender(); }, 4000); return; }
       st.confirmDel.delete(s.id); st.list = st.list.filter((x) => x.id !== s.id); stSave(); stRender(); toast('ลบสถานีแล้ว');
     });
     ctl.append(sel, chk, del);
-    card.append(head, el('div', 'meta', 'เช็กล่าสุด: ' + (s.checked ? fmtDate(s.checked) : 'ยังไม่เคยเช็ก')), ctl);
+    card.append(head, el('div', 'meta', t('เช็กล่าสุด: ') + (s.checked ? fmtDate(s.checked) : t('ยังไม่เคยเช็ก'))), ctl);
     box.appendChild(card);
   });
 }
@@ -83,7 +83,7 @@ $('st-import').addEventListener('change', async (ev) => {
     const names = new Set(st.list.map((s) => s.sname.toLowerCase() + '|' + s.project.toLowerCase()));
     const fresh = add.filter((x) => !names.has(x.sname.toLowerCase() + '|' + x.project.toLowerCase()));
     st.list = st.list.concat(fresh); stSave(); stRender();
-    toast('นำเข้า ' + fresh.length + ' สถานี' + (add.length > fresh.length ? ' (ข้ามที่ซ้ำ ' + (add.length - fresh.length) + ')' : ''));
+    toast('นำเข้า ' + fresh.length + t(' สถานี') + (add.length > fresh.length ? t(' (ข้ามที่ซ้ำ ') + (add.length - fresh.length) + ')' : ''));
   } catch (e) { toast('อ่านไฟล์ไม่ได้ — ต้องเป็นไฟล์ .json ที่สำรองจากแอปนี้'); }
 });
 
