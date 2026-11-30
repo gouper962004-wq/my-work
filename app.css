@@ -196,3 +196,24 @@ dialog{max-height:90vh;overflow:auto}
 
 .tile.wide{grid-column:1 / -1}
 @media (min-width:700px){.tile.wide{grid-column:auto}}
+
+/* ===== ติดตามเอกสาร ===== */
+.trail{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.trail-head{font-size:12.5px;color:#c9bcff;overflow-wrap:anywhere}
+.trail-head.ok{color:var(--ok)} .trail-head.late{color:var(--bad)}
+.trail-bar{height:5px;border-radius:99px;background:#25263f;overflow:hidden}
+.trail-bar span{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#5a8dee)}
+.trail-steps summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none}
+.trail-steps summary::-webkit-details-marker{display:none}
+.trail-steps summary::before{content:'▸ '}
+.trail-steps[open] summary::before{content:'▾ '}
+.trail-steps ol{list-style:none;margin:6px 0 0;padding:0 0 0 2px;display:flex;flex-direction:column;gap:2px;border-left:2px solid var(--line)}
+.trail-steps li{display:grid;grid-template-columns:20px 1fr auto;gap:6px;align-items:baseline;font-size:12.5px;padding:2px 0 2px 6px}
+.trail-steps li .who{color:var(--muted);font-size:12px;text-align:right;overflow-wrap:anywhere}
+.trail-steps li.done .ic{color:var(--ok)} .trail-steps li.done .nm{color:var(--muted)}
+.trail-steps li.cur{background:rgba(124,92,255,.14);border-radius:8px} .trail-steps li.cur .ic{color:#c9bcff} .trail-steps li.cur .nm{font-weight:600}
+.trail-steps li.rej .ic,.trail-steps li.rej .nm{color:var(--bad)}
+.trail-steps li.todo .ic{color:var(--muted)}
+.doc-row{background:var(--bg);border-radius:12px;padding:10px}
+.doc-row.mine{box-shadow:inset 3px 0 0 var(--warn)}
+.doc-row .tname a{color:var(--fg);text-decoration:none}
