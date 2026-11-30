@@ -20,7 +20,7 @@
   const DONE = ['เยี่ยม! ปิดไปอีก 1 งาน ✓', 'เก่งมาก! งานลดลงแล้ว', 'อีกนิดเดียว สู้ ๆ!', 'ปิดงานได้สวย ✨', 'เย้! เคลียร์ไปอีกอัน'];
   const UNDO = 'อ้าว… เปิดงานนี้ใหม่เหรอ';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = -1, sayTimer = null, animTimer = null;
+  let last = -1, sayTimer = null, animTimer = null, wakeTimer = null;
 
   const pick = (arr, avoid) => { let i; do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === avoid); return i; };
 
@@ -38,6 +38,13 @@
     img.classList.add(anim);
     clearTimeout(animTimer);
     animTimer = setTimeout(() => img.classList.remove(anim), 1100);
+  }
+  // ตื่น: เงยหน้า ลืมตา ตัว Z หายไปสักพัก แล้วค่อยกลับไปสัปหงกใหม่
+  function wake(ms) {
+    if (reduce) return;
+    img.classList.remove('awake'); void img.offsetWidth; img.classList.add('awake');
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(() => img.classList.remove('awake'), ms || 3200);
   }
   function burst(emojis) {
     if (reduce) return;
@@ -57,7 +64,7 @@
   // แตะที่ตัวคุโระ
   img.setAttribute('role', 'button'); img.setAttribute('tabindex', '0');
   img.setAttribute('aria-label', 'แตะเพื่อคุยกับคุโระ');
-  const tap = () => { last = pick(TAP, last); const t = TAP[last]; play(t.anim); burst(t.fx); say(t.say); };
+  const tap = () => { last = pick(TAP, last); const t = TAP[last]; wake(); play(t.anim); burst(t.fx); say(t.say); };
   img.addEventListener('click', tap);
   img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
 
@@ -83,10 +90,10 @@
     const heroVisible = hero.getBoundingClientRect().bottom > 40;
     if (done) {
       const text = DONE[Math.floor(Math.random() * DONE.length)];
-      if (heroVisible) { play('k-cheer'); burst(['🎉', '✨', '✓']); say(text); }
+      if (heroVisible) { wake(4000); play('k-cheer'); burst(['🎉', '✨', '✓']); say(text); }
       else popUp(text, true);
     } else {
-      if (heroVisible) { play('k-shake'); say(UNDO); }
+      if (heroVisible) { wake(); play('k-shake'); say(UNDO); }
       else popUp(UNDO, false);
     }
   });
