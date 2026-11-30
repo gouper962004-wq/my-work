@@ -217,3 +217,7 @@ dialog{max-height:90vh;overflow:auto}
 .doc-row{background:var(--bg);border-radius:12px;padding:10px}
 .doc-row.mine{box-shadow:inset 3px 0 0 var(--warn)}
 .doc-row .tname a{color:var(--fg);text-decoration:none}
+
+/* ปุ่มกลับขึ้นด้านบน */
+.totop{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:22;width:52px;height:52px;border-radius:50%;border:1px solid #34356a;background:linear-gradient(135deg,#7c5cff,#5a8dee);color:#fff;font-size:24px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.totop:active{transform:scale(.92)}

@@ -409,7 +409,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;
@@ -420,6 +420,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => { /* ไม่เป็นไร แอปยังใช้ได้ */ });
 }
+
+// ปุ่มลูกศรกลับขึ้นด้านบน: โผล่เมื่อเลื่อนลงมาไกล แตะครั้งเดียวขึ้นบนสุด
+(() => {
+  const btn = $('totop');
+  let ticking = false;
+  const check = () => { btn.hidden = window.scrollY < 600; ticking = false; };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+})();
 
 renderAll();
 refresh();
