@@ -261,7 +261,7 @@ function renderAll() {
     row.append(l, r); pl.appendChild(row);
   });
 
-  $('updated').textContent = state.loadedAt ? 'อัปเดต ' + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + ' น.' : '';
+  $('updated').textContent = APP_VERSION + ' · ' + (state.loadedAt ? 'อัปเดต ' + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + ' น.' : '');
 }
 
 // ---------- ข้อความ ----------
@@ -331,8 +331,16 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
+const APP_VERSION = 'v7';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* ไม่เป็นไร แอปยังใช้ได้ */ });
+  // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => { /* ไม่เป็นไร แอปยังใช้ได้ */ });
 }
 
 renderAll();
