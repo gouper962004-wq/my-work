@@ -9,6 +9,7 @@
 const API = 'https://app.asana.com/api/1.0';
 const K_TOKEN = 'ut_asana_token';
 const K_WS = 'ut_asana_ws';
+const K_ME = 'ut_asana_me';
 const SHOW_FIRST = 8;
 
 const $ = (id) => document.getElementById(id);
@@ -66,18 +67,19 @@ async function chooseWorkspace() {
   const saved = store.get(K_WS);
   const pick = wss.find((w) => w.gid === saved) || wss.find((w) => /uniqtek/i.test(w.name)) || wss[0];
   store.set(K_WS, pick.gid);
+  if (me.data && me.data.gid) store.set(K_ME, String(me.data.gid));
   return { me: me.data, wss, ws: pick };
 }
 
 async function loadTasks() {
   const ws = store.get(K_WS);
-  const fields = 'name,due_on,completed,completed_at,projects.name,permalink_url';
+  const fields = 'name,due_on,completed,completed_at,projects.name,permalink_url,num_subtasks';
   let path = '/tasks?assignee=me&workspace=' + encodeURIComponent(ws) + '&completed_since=' + encodeURIComponent(sinceIso()) + '&limit=100&opt_fields=' + fields;
   const rows = [];
   for (let page = 0; page < 10 && path; page++) {
     const j = await asana(path);
     (j.data || []).forEach((t) => rows.push({
-      gid: String(t.gid), name: t.name || '(ไม่มีชื่อ)', due_on: t.due_on || null, done: !!t.completed,
+      gid: String(t.gid), name: t.name || '(ไม่มีชื่อ)', due_on: t.due_on || null, done: !!t.completed, nsub: Number(t.num_subtasks) || 0, mineDone: false, waitingOn: '',
       project: (t.projects || []).map((p) => p.name).filter(Boolean).join(' · '),
       url: /^https:\/\/app\.asana\.com\//.test(t.permalink_url || '') ? t.permalink_url : null,
     }));
@@ -94,8 +96,10 @@ async function refresh() {
   renderAll();
   try {
     if (!store.get(K_WS)) await chooseWorkspace();
+    if (!store.get(K_ME)) await chooseWorkspace();
     state.tasks = await loadTasks();
     state.loadedAt = new Date();
+    checkMyParts(state.tasks);
   } catch (e) {
     if (e.status === 401) { showMsg('token ของ Asana ใช้ไม่ได้หรือหมดอายุ — แตะ ⚙ เพื่อใส่ใหม่'); }
     else showMsg('โหลดงานไม่สำเร็จ: ' + e.message);
@@ -103,6 +107,33 @@ async function refresh() {
     busy(-1);
     renderAll();
   }
+}
+
+// ---------- งานที่ "ส่วนของฉันเสร็จแล้ว" ----------
+// งานหลักยังไม่ปิด แต่งานย่อยทุกอันที่มอบหมายให้ฉันถูกติ๊กแล้ว (เช่น User / Head Department)
+// → ไม่นับเป็นงานค้าง ย้ายไปหมวด "รอคนอื่น" และบอกว่าขั้นถัดไปรอใคร (อ่านอย่างเดียว)
+async function checkMyParts(tasks) {
+  const me = store.get(K_ME);
+  if (!me) return;
+  const todo = tasks.filter((t) => !t.done && t.nsub > 0);
+  if (!todo.length) return;
+  state.subLoading = true; busy(+1); renderAll();
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const t = todo[i++];
+      try {
+        const j = await asana('/tasks/' + encodeURIComponent(t.gid) + '/subtasks?limit=100&opt_fields=name,completed,assignee.name');
+        const subs = j.data || [];
+        const mine = subs.filter((s) => s.assignee && String(s.assignee.gid) === me);
+        t.mineDone = mine.length > 0 && mine.every((s) => s.completed);
+        const next = subs.find((s) => !s.completed);
+        t.waitingOn = next ? (next.name || '').trim() + (next.assignee && next.assignee.name ? ' (' + next.assignee.name + ')' : '') : '';
+      } catch (e) { /* ข้ามงานที่อ่านงานย่อยไม่ได้ */ }
+    }
+  };
+  try { await Promise.all([worker(), worker(), worker(), worker()]); }
+  finally { state.subLoading = false; busy(-1); renderAll(); }
 }
 
 // ---------- ติ๊กปิด/เปิดงาน (เขียนลง Asana เฉพาะตอนกดเท่านั้น) ----------
@@ -147,6 +178,7 @@ function taskEl(r) {
   const nm = el('div', 'tname');
   if (r.url) { const a = el('a', null, r.name); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; nm.appendChild(a); } else nm.textContent = r.name;
   mid.append(nm, el('div', 'proj', r.project || '—'));
+  if (r.mineDone && !r.shownDone) mid.appendChild(el('div', 'waitnote', '✓ ส่วนของฉันเสร็จแล้ว' + (r.waitingOn ? ' · รอ ' + r.waitingOn : '')));
   const due = el('div', 'due');
   due.appendChild(el('div', null, fmtDate(r.due_on)));
   let st = '', cls = '';
@@ -154,6 +186,7 @@ function taskEl(r) {
   else if (r.days !== null && r.days < 0) { st = 'เลยมา ' + (-r.days) + ' วัน'; cls = 'late'; }
   else if (r.days === 0) { st = 'วันนี้'; cls = 'soon'; }
   else if (r.days !== null && r.days <= 30) { st = 'อีก ' + r.days + ' วัน'; cls = r.days <= 14 ? 'soon' : ''; }
+  if (r.mineDone && !r.shownDone) cls = '';
   if (st) due.appendChild(el('span', 'pill ' + cls, st));
   row.append(box, mid, due);
   return row;
@@ -177,12 +210,13 @@ function fillList(id, rows, emptyText) {
 
 function renderAll() {
   const v = view();
-  const open = v.filter((r) => !r.done);
+  const open = v.filter((r) => !r.done && !r.mineDone);
+  const waiting = v.filter((r) => !r.done && r.mineDone);
   const count = (b) => open.filter((r) => r.bucket === b).length;
   const ready = !!state.loadedAt;
   const set = (id, n) => { $(id).textContent = ready ? String(n) : '—'; };
   set('n-overdue', count('overdue')); set('n-soon', count('soon')); set('n-total', open.length);
-  set('n-nodate', count('nodate')); set('n-done', v.length - open.length);
+  set('n-nodate', count('nodate')); set('n-done', v.filter((r) => r.done).length); set('n-waiting', waiting.length);
 
   const projects = new Map();
   open.forEach((r) => (r.project ? r.project.split(' · ') : ['(ไม่มีโปรเจกต์)']).forEach((p) => {
@@ -199,6 +233,8 @@ function renderAll() {
   else {
     const b = (n) => el('b', null, String(n));
     lede.append('ตอนนี้คุณมีงานที่เลยกำหนด ', b(count('overdue')), ' งาน และครบกำหนดใน 14 วันข้างหน้า ', b(count('soon')), ' งาน กระจายอยู่ใน ', b(projects.size), ' โปรเจกต์');
+    if (waiting.length) lede.append(' · ส่วนของคุณเสร็จแล้วรอคนอื่นอีก ', b(waiting.length), ' งาน');
+    if (state.subLoading) lede.append(' · กำลังเช็กงานย่อย…');
   }
 
   const byDays = (a, b) => (a.days - b.days) || a.gid.localeCompare(b.gid);
@@ -206,6 +242,7 @@ function renderAll() {
   fillList('list-upcoming', open.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), 'ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า');
   fillList('list-nodate', open.filter((r) => r.bucket === 'nodate'), 'ทุกงานมีวันครบกำหนดแล้ว');
   fillList('list-later', open.filter((r) => r.bucket === 'later').sort(byDays), 'ไม่มีงานที่ครบกำหนดหลัง 30 วัน');
+  fillList('list-waiting', waiting.sort((a, b) => ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.gid.localeCompare(b.gid)), state.subLoading ? 'กำลังเช็กงานย่อย…' : 'ไม่มีงานที่รอคนอื่น');
   fillList('list-done', v.filter((r) => r.done).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), 'ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา');
 
   const pl = $('list-projects');

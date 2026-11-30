@@ -47,7 +47,7 @@
     <section class="tiles">
       <button class="card tile" type="button" data-goto="sec-overdue"><span class="ico bad"><img src="img/i-overdue.png" alt=""></span><span class="lab">งานเลยกำหนด</span><span class="num bad" id="n-overdue">—</span><span class="sub">ยังไม่ปิดและเลยวันครบกำหนด</span></button>
       <button class="card tile" type="button" data-goto="sec-upcoming"><span class="ico warn"><img src="img/i-due14.png" alt=""></span><span class="lab">ครบกำหนดใน 14 วัน</span><span class="num warn" id="n-soon">—</span><span class="sub">นับจากวันนี้</span></button>
-      <button class="card tile" type="button" data-goto="sec-nodate"><span class="ico info"><img src="img/i-pile.png" alt=""></span><span class="lab">งานค้างทั้งหมด</span><span class="num" id="n-total">—</span><span class="sub">ไม่มีวันกำหนด <b id="n-nodate">—</b> งาน</span></button>
+      <button class="card tile" type="button" data-goto="sec-nodate"><span class="ico info"><img src="img/i-pile.png" alt=""></span><span class="lab">งานค้างทั้งหมด</span><span class="num" id="n-total">—</span><span class="sub">ไม่มีวันกำหนด <b id="n-nodate">—</b> · รอคนอื่น <b id="n-waiting">—</b></span></button>
       <button class="card tile" type="button" data-goto="sec-done"><span class="ico ok"><img src="img/i-done14.png" alt=""></span><span class="lab">ปิดแล้วใน 14 วัน</span><span class="num ok" id="n-done">—</span><span class="sub">สถานะ Complete ใน Asana</span></button>
     </section>
 
@@ -57,6 +57,7 @@
     <section class="card" id="sec-upcoming"><h2><img class="h-ico" src="img/i-due30.png" alt="">ครบกำหนดใน 30 วัน</h2><div class="list" id="list-upcoming"></div></section>
     <section class="card" id="sec-nodate"><h2><img class="h-ico" src="img/i-pile.png" alt="">ไม่มีวันครบกำหนด</h2><div class="list" id="list-nodate"></div></section>
     <section class="card" id="sec-later"><h2><img class="h-ico" src="img/i-working.png" alt="">ครบกำหนดหลัง 30 วัน</h2><div class="list" id="list-later"></div></section>
+    <section class="card" id="sec-waiting"><h2><img class="h-ico" src="img/i-mail.png" alt="">ส่วนของฉันเสร็จแล้ว · รอคนอื่น</h2><p class="hint">งานที่ยังไม่ปิด แต่งานย่อยของคุณติ๊กครบแล้ว — ไม่นับเป็นงานค้าง</p><div class="list" id="list-waiting"></div></section>
     <section class="card" id="sec-done"><h2><img class="h-ico" src="img/i-done14.png" alt="">ปิดแล้วใน 14 วัน</h2><div class="list" id="list-done"></div></section>
     <section class="card" id="sec-projects"><h2><img class="h-ico" src="img/i-mine.png" alt="">โปรเจกต์ที่มีงานของฉัน</h2><div class="list" id="list-projects"></div></section>
   </main>

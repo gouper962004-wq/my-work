@@ -191,3 +191,5 @@ dialog code{font-size:12px;overflow-wrap:anywhere;color:#cfcaf5}
 dialog{max-height:90vh;overflow:auto}
 .proj-row .link{display:block;text-align:left;padding:4px 0 0;font-size:12.5px;color:#c9bcff}
 #od-status{display:flex;flex-direction:column;align-items:flex-start;gap:8px}#od-status p{margin:0}
+
+.waitnote{font-size:12px;color:var(--ok);margin-top:3px;overflow-wrap:anywhere}
