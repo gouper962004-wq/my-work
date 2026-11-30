@@ -1,6 +1,6 @@
 'use strict';
 // =============================================================
-//  งานของฉัน — UNIQTEK  · เฟส 1
+//  งานของฉัน — UNIQTEK  · เฟส 1 (แท็บงานของฉัน) — แท็บทีมอยู่ใน team.js, สถานีอยู่ใน stations.js
 //  ดึงงานที่มอบหมายให้ฉันจาก Asana ด้วย Personal Access Token
 //  token เก็บใน localStorage ของเครื่องนี้เท่านั้น ไม่ส่งไปที่อื่นนอกจาก app.asana.com
 //  การเขียนลง Asana มีอย่างเดียว: ปิด/เปิดงาน (completed) เมื่อผู้ใช้กดติ๊กเอง
@@ -275,11 +275,12 @@ function forgetToken() {
 function showTab(id) {
   document.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.id !== id; });
+  document.dispatchEvent(new CustomEvent('ut-tab', { detail: id }));
 }
 
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => { const t = $(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-$('btn-refresh').addEventListener('click', () => refresh());
+$('btn-refresh').addEventListener('click', () => { refresh(); document.dispatchEvent(new CustomEvent('ut-refresh')); });
 $('btn-settings').addEventListener('click', openSettings);
 $('btn-save').addEventListener('click', saveSettings);
 $('btn-close').addEventListener('click', () => $('settings').close());

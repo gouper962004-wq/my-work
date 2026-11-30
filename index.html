@@ -63,16 +63,64 @@
 
   <!-- ===== แท็บที่ยังไม่เปิดในเฟส 1 ===== -->
   <main class="pane" id="tab-team" role="tabpanel" hidden>
-    <section class="card soon-card"><img class="h-ico big" src="img/i-overview.png" alt=""><h2>ทีม Project Solution</h2><p>มาในเฟส 2: กราฟภาพรวมแต่ละโฟลเดอร์ โปรเจกต์ย่อย และงานค้างของทีม ระหว่างนี้ดูได้ในแอปเดิมบน Claude</p></section>
+    <p class="lede" id="t-lede">แตะแท็บทีมเพื่อโหลด</p>
+    <section class="tiles">
+      <button class="card tile" type="button" data-goto="t-overview"><span class="ico info"><img src="img/i-active.png" alt=""></span><span class="lab">โฟลเดอร์กำลังดำเนินการ</span><span class="num" id="t-active">—</span><span class="sub">เสร็จแล้ว <b id="t-complete">—</b> โฟลเดอร์</span></button>
+      <button class="card tile" type="button" data-goto="t-folders"><span class="ico bad"><img src="img/i-subproj.png" alt=""></span><span class="lab">โปรเจกต์ย่อยเลยกำหนด</span><span class="num bad" id="t-overdue">—</span><span class="sub">ยังไม่เสร็จและเลยวันครบกำหนด</span></button>
+      <button class="card tile" type="button" data-goto="t-folders"><span class="ico warn"><img src="img/i-due30.png" alt=""></span><span class="lab">ครบกำหนดใน 30 วัน</span><span class="num warn" id="t-due30">—</span><span class="sub">โปรเจกต์ย่อยที่ยังไม่เสร็จ</span></button>
+      <button class="card tile" type="button" data-goto="t-overview"><span class="ico bad"><img src="img/i-risk.png" alt=""></span><span class="lab">มีความเสี่ยง / ล่าช้า</span><span class="num bad" id="t-risk">—</span><span class="sub">สถานะโฟลเดอร์ At risk / Off track</span></button>
+    </section>
+    <section class="card" id="t-overview">
+      <div class="head"><h2><img class="h-ico" src="img/i-overview.png" alt="">ภาพรวมแต่ละโฟลเดอร์</h2>
+        <select id="t-filter" aria-label="กรองตามสถานะ"><option value="active">กำลังดำเนินการ</option><option value="all">ทั้งหมด</option><option value="complete">เสร็จแล้ว</option></select>
+      </div>
+      <div class="legend"><span><i class="dot seg-bad"></i>เลยกำหนด</span><span><i class="dot seg-active"></i>กำลังทำ</span><span><i class="dot seg-done"></i>เสร็จแล้ว</span><span>แตะแถบเพื่อดูรายละเอียด</span></div>
+      <div class="bars" id="t-chart"></div>
+    </section>
+    <section class="card" id="t-folders">
+      <h2><img class="h-ico" src="img/i-subproj.png" alt="">โฟลเดอร์และโปรเจกต์ย่อย</h2>
+      <p class="hint">แตะชื่อโฟลเดอร์เพื่อดูโปรเจกต์ย่อยและงานค้าง · อ่านอย่างเดียว</p>
+      <div class="flist" id="t-list"></div>
+    </section>
   </main>
   <main class="pane" id="tab-stations" role="tabpanel" hidden>
-    <section class="card soon-card"><img class="h-ico big" src="img/i-station.png" alt=""><h2>สถานี</h2><p>มาในเฟส 2: รายชื่อสถานี สถานะ และปุ่ม “เช็กแล้ววันนี้” ใช้คู่กับ KISTERS datasphere</p><a class="btn" href="https://ap.datasphere.online/applications/index.html" target="_blank" rel="noopener noreferrer">เปิด datasphere ↗</a></section>
+    <section class="card">
+      <div class="head"><h2><img class="h-ico" src="img/i-station.png" alt="">KISTERS datasphere</h2></div>
+      <p class="hint">เช็กสถานะสถานีใน datasphere แล้วกลับมาอัปเดตที่นี่ · สถานีที่มีปัญหาขึ้นก่อนเสมอ</p>
+      <a class="btn" href="https://ap.datasphere.online/applications/index.html" target="_blank" rel="noopener noreferrer">เปิด datasphere ↗</a>
+    </section>
+    <section class="tiles">
+      <button class="card tile" type="button" data-goto="s-card"><span class="ico info"><img src="img/i-station.png" alt=""></span><span class="lab">สถานีทั้งหมด</span><span class="num" id="s-total">—</span><span class="sub">ที่บันทึกในเครื่องนี้</span></button>
+      <button class="card tile" type="button" data-goto="s-card"><span class="ico ok"><img src="img/i-done14.png" alt=""></span><span class="lab">ปกติ</span><span class="num ok" id="s-ok">—</span><span class="sub">ตามที่เช็กล่าสุด</span></button>
+      <button class="card tile" type="button" data-goto="s-card"><span class="ico bad"><img src="img/i-risk.png" alt=""></span><span class="lab">มีปัญหา / ขาดสัญญาณ</span><span class="num bad" id="s-problem">—</span><span class="sub">รวมรอซ่อม</span></button>
+      <button class="card tile" type="button" data-goto="s-card"><span class="ico warn"><img src="img/i-due30.png" alt=""></span><span class="lab">ไม่ได้เช็กเกิน 7 วัน</span><span class="num warn" id="s-stale">—</span><span class="sub">ควรเข้า datasphere ไปเช็ก</span></button>
+    </section>
+    <section class="card" id="s-card">
+      <h2><img class="h-ico" src="img/i-station.png" alt="">รายชื่อสถานี</h2>
+      <div class="list" id="s-list"></div>
+    </section>
+    <section class="card">
+      <h2><img class="h-ico" src="img/i-files.png" alt="">เพิ่มสถานี</h2>
+      <form id="st-form" class="stform" autocomplete="off">
+        <label>ชื่อ / รหัสสถานี *<input name="sname" required maxlength="120" placeholder="เช่น THV"></label>
+        <label>โครงการ / ลูกค้า<input name="project" maxlength="120" placeholder="เช่น NNP1"></label>
+        <label>ประเภท<select name="stype"><option>ระดับน้ำ / อัตราการไหล</option><option>ปริมาณฝน</option><option>คุณภาพน้ำ</option><option>ระเหย</option><option>สภาพอากาศ</option><option>อื่น ๆ</option></select></label>
+        <label>ลิงก์หน้าสถานีใน datasphere (ถ้ามี)<input name="link" type="url" maxlength="500" placeholder="https://ap.datasphere.online/..."></label>
+        <label>หมายเหตุ<input name="note" maxlength="120" placeholder="เช่น logger, sensor, ผู้ดูแล"></label>
+        <button type="submit" class="btn">เพิ่มสถานี</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>สำรองข้อมูลสถานี</h2>
+      <p class="hint">รายชื่อสถานีเก็บไว้ในมือถือเครื่องนี้ ถ้าจะย้ายเครื่องหรือกันข้อมูลหาย ให้กด “สำรองข้อมูล” เก็บไฟล์ไว้ แล้วใช้ “นำเข้า” ในเครื่องใหม่</p>
+      <div class="row"><button type="button" class="btn ghost" id="st-export">สำรองข้อมูล (.json)</button><label class="btn ghost filebtn">นำเข้าจากไฟล์<input id="st-import" type="file" accept="application/json,.json"></label></div>
+    </section>
   </main>
   <main class="pane" id="tab-od" role="tabpanel" hidden>
     <section class="card soon-card"><img class="h-ico big" src="img/i-op2026.png" alt=""><h2>OneDrive · operation 2026</h2><p>มาในเฟส 3 หลังจาก IT ลงทะเบียนแอปใน Microsoft ให้แล้ว</p><a class="btn" href="https://uniqtek-my.sharepoint.com/personal/admin_unt_uniqtek_onmicrosoft_com/Documents/Main%20Department/Operation/operation%202026" target="_blank" rel="noopener noreferrer">เปิด operation 2026 ใน OneDrive ↗</a></section>
   </main>
 
-  <footer class="foot">เฟส 1 · ข้อมูลดึงสดจาก Asana ทุกครั้งที่เปิด · token เก็บเฉพาะในเครื่องนี้ · <span id="updated"></span></footer>
+  <footer class="foot">เฟส 2 · ข้อมูลดึงสดจาก Asana ทุกครั้งที่เปิด · token เก็บเฉพาะในเครื่องนี้ · <span id="updated"></span></footer>
 </div>
 
 <!-- ===== ตั้งค่า / ใส่ token ===== -->
@@ -100,5 +148,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="app.js"></script>
+<script src="team.js"></script>
+<script src="stations.js"></script>
 </body>
 </html>
