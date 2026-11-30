@@ -77,12 +77,15 @@
   const synth = window.speechSynthesis;
   const voiceOn = () => { try { return localStorage.getItem(K_VOICE) !== '0'; } catch (_) { return true; } };
   const SPEECH_LANG = { th: 'th-TH', lo: 'lo-LA', en: 'en-US' }[LANG] || 'th-TH';
-  let voice = null;
+  let voice = null, voiceIsMale = false;
   function pickVoice() {
     if (!synth) return;
     const code = SPEECH_LANG.slice(0, 2);
     const vs = synth.getVoices().filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code));
-    voice = vs.find((v) => v.localService) || vs[0] || null;
+    // ชอบเสียงผู้ชายก่อน (ให้ใกล้เสียงต้นฉบับของคุโระ) ถ้าเครื่องมี
+    const male = vs.find((v) => /\bmale\b|man\b|ชาย|niwat|pattara/i.test(v.name) && !/female/i.test(v.name));
+    voice = male || vs.find((v) => v.localService) || vs[0] || null;
+    voiceIsMale = !!male;
   }
   if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (_) { synth.onvoiceschanged = pickVoice; } }
   function speak(text) {
@@ -96,7 +99,8 @@
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = voice ? voice.lang : SPEECH_LANG;
       if (voice) u.voice = voice;
-      u.pitch = 1.25; u.rate = 1.05; u.volume = 1;
+      // เสียงต้นฉบับคุโระ ~180 Hz (เด็กหนุ่ม) · เสียงไทยในเครื่องส่วนใหญ่เป็นเสียงผู้หญิง จึงกดให้ต่ำลง
+      u.pitch = voiceIsMale ? 1.1 : 0.82; u.rate = 1.0; u.volume = 1;
       synth.speak(u);
       return true;
     } catch (_) { return false; }
