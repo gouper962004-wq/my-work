@@ -1611,6 +1611,13 @@ Object.assign(I18N, {
 ]
 });
 
+Object.assign(I18N, {
+"คุโระพูด": ["ຄຸໂຣະເວົ້າ", "Kuro talks"],
+"แตะคุโระหรือติ๊กงาน แล้วคุโระอ่านข้อความออกเสียง": ["ແຕະຄຸໂຣະ ຫຼື ຕິກວຽກ ແລ້ວຄຸໂຣະອ່ານຂໍ້ຄວາມອອກສຽງ", "Tap Kuro or tick a task and Kuro reads his line out loud"],
+"เสียงพูดใช้เสียงอ่านของเครื่อง · ภาษาลาวพูดได้เฉพาะเครื่องที่มีเสียงอ่านภาษาลาว · ถ้าไม่มีเสียง ให้เช็กการตั้งค่า “แปลงข้อความเป็นเสียง” ของมือถือ": ["ສຽງເວົ້າໃຊ້ສຽງອ່ານຂອງເຄື່ອງ · ພາສາລາວເວົ້າໄດ້ສະເພາະເຄື່ອງທີ່ມີສຽງອ່ານພາສາລາວ · ຖ້າບໍ່ມີສຽງ ໃຫ້ກວດການຕັ້ງຄ່າ “ແປງຂໍ້ຄວາມເປັນສຽງ” ຂອງມືຖື", "Speech uses your device's text-to-speech · Lao speech only works if your device has a Lao voice · no sound? check your phone's Text-to-speech settings"],
+"สวัสดีครับ ผมคุโระ": ["ສະບາຍດີ ຂ້ອຍຄຸໂຣະ", "Hi, I'm Kuro"],
+});
+
 // แปลหน้าเว็บตอนเปิด
 document.documentElement.lang = LANG;
 document.title = t(document.title.trim());

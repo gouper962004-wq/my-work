@@ -72,12 +72,52 @@
   const safePlay = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
   if (!reduce) safePlay(idleV); else { idleV.removeAttribute('autoplay'); idleV.pause(); }
 
+  // ---------- คุโระพูด (ใช้เสียงอ่านของเครื่อง) ----------
+  const K_VOICE = 'ut_voice';
+  const synth = window.speechSynthesis;
+  const voiceOn = () => { try { return localStorage.getItem(K_VOICE) !== '0'; } catch (_) { return true; } };
+  const SPEECH_LANG = { th: 'th-TH', lo: 'lo-LA', en: 'en-US' }[LANG] || 'th-TH';
+  let voice = null;
+  function pickVoice() {
+    if (!synth) return;
+    const code = SPEECH_LANG.slice(0, 2);
+    const vs = synth.getVoices().filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code));
+    voice = vs.find((v) => v.localService) || vs[0] || null;
+  }
+  if (synth) { pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch (_) { synth.onvoiceschanged = pickVoice; } }
+  function speak(text) {
+    if (!synth || !voiceOn() || !text) return false;
+    const clean = String(text).replace(/[\p{Extended_Pictographic}\u200d\ufe0f✓✗✕×]/gu, '').replace(/…/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return false;
+    if (!voice) pickVoice();
+    if (!voice && LANG === 'lo') return false;          // ไม่มีเสียงลาว: ไม่อ่านด้วยเสียงภาษาอื่น
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = voice ? voice.lang : SPEECH_LANG;
+      if (voice) u.voice = voice;
+      u.pitch = 1.25; u.rate = 1.05; u.volume = 1;
+      synth.speak(u);
+      return true;
+    } catch (_) { return false; }
+  }
+  const vbox = $('in-voice');
+  if (vbox) {
+    vbox.checked = voiceOn();
+    vbox.addEventListener('change', () => {
+      try { localStorage.setItem(K_VOICE, vbox.checked ? '1' : '0'); } catch (_) {}
+      if (vbox.checked && !speak(t('สวัสดีครับ ผมคุโระ'))) { const n = $('voice-note'); if (n) n.hidden = false; }
+      if (!vbox.checked && synth) synth.cancel();
+    });
+  }
+  if (!synth || (LANG === 'lo')) { const n = $('voice-note'); if (n) n.hidden = false; }
+
   function act(name, opts) {
     opts = opts || {};
     const a = ACTS[name]; if (!a) return;
     current = name; after = opts.then || null;
     setChip(a.state);
-    if (opts.say !== false) say(opts.text || pickLine(name, a.lines), opts.ms);
+    if (opts.say !== false) { const line = opts.text || pickLine(name, a.lines); say(line, opts.ms); if (opts.voice) speak(line); }
     bop();
     if (reduce) { stage.classList.toggle('sleeping', name === 'sleep'); if (name === 'sleep') asleep = true; if (after) { const f = after; after = null; setTimeout(f, 600); } return; }
     actV.loop = false;
@@ -125,9 +165,9 @@
       act('sleep', { ms: 999999 });
     }, SLEEP_AFTER);
   }
-  function wakeUp(then) {
+  function wakeUp(then, voice) {
     asleep = false; stage.classList.remove('sleeping');
-    act('wake', { then });
+    act('wake', { then, voice });
   }
   ['scroll', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { if (!asleep) poke(); }, { passive: true }));
   poke();
@@ -138,23 +178,23 @@
   let lastTap = null, taps = [], pressTimer = null, longFired = false;
   function tap() {
     poke();
-    if (asleep || current === 'sleep') { FX('wake', 'medium'); return wakeUp(); }
+    if (asleep || current === 'sleep') { FX('wake', 'medium'); return wakeUp(null, true); }
     const now = Date.now();
     taps = taps.filter((t) => now - t < 2500); taps.push(now);
-    if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
+    if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM), voice: true }); }
     let name;
     if (Math.random() < 0.04 && party(t('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨'), true, 30)) name = 'grin';
     else { do { name = rand(TAP_POOL); } while (name === lastTap); }
     lastTap = name;
     if (name !== 'grin' || !document.getElementById('kparty') || $('kparty').hidden) FX(SND[name], 'tap');
-    act(name);
+    act(name, { voice: true });
     burst(rand([['✨'], ['💜'], ['❓', '💭'], ['☕'], ['⭐', '✨'], ['💪']]));
   }
   stage.addEventListener('click', () => { if (longFired) { longFired = false; return; } tap(); });
   stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   // กดค้าง = คำคมประจำวัน
   const dayQuote = () => { const d = new Date(); const k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return QUOTES[k % QUOTES.length]; };
-  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: t('💬 คำคมวันนี้: ') + dayQuote(), ms: 7000 }); }, 650); });
+  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: t('💬 คำคมวันนี้: ') + dayQuote(), ms: 7000, voice: true }); }, 650); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressTimer)));
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -207,12 +247,12 @@
       const text = ticks % 10 === 0 ? t('ปิดไปแล้ว ') + ticks + t(' งานรอบนี้! สุดยอด 🔥') : rand(DONE);
       if (ticks % 10 === 0) party(text, false, 10);
       if (heroVisible) {
-        const go = () => { act('grin', { text }); burst(['🎉', '✨', '✓']); };
+        const go = () => { act('grin', { text, voice: true }); burst(['🎉', '✨', '✓']); };
         if (asleep) wakeUp(go); else go();
-      } else popUp(text, true);
+      } else { popUp(text, true); speak(text); }
     } else {
       const text = rand(UNDO);
-      if (heroVisible) act('ponder', { text }); else popUp(text, false);
+      if (heroVisible) act('ponder', { text, voice: true }); else { popUp(text, false); speak(text); }
     }
   });
 
@@ -275,7 +315,7 @@
   // ---------- ประหยัดแบต: หยุดเล่นเมื่อออกจากแอป ----------
   document.addEventListener('visibilitychange', () => {
     if (reduce) return;
-    if (document.visibilityState === 'hidden') { idleV.pause(); actV.pause(); }
+    if (document.visibilityState === 'hidden') { idleV.pause(); actV.pause(); if (synth) synth.cancel(); }
     else { safePlay(idleV); if (stage.classList.contains('acting') && !asleep) safePlay(actV); poke(); }
   });
 
