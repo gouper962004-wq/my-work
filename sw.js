@@ -1,8 +1,8 @@
 // Service worker: เก็บไฟล์ของแอปไว้ในเครื่อง เพื่อให้เปิดเร็วและเปิดได้แม้สัญญาณไม่ดี
 // ข้อมูลจาก Asana ไม่ถูกเก็บที่นี่ (ดึงสดทุกครั้ง)
-const VERSION = 'ut-v16';
+const VERSION = 'ut-v17';
 const SHELL = [
-  './', './index.html', './app.css', './app.js', './team.js', './stations.js', './onedrive.js', './kuro.js', './manifest.webmanifest',
+  './', './index.html', './app.css', './app.js', './team.js', './stations.js', './onedrive.js', './fx.js', './kuro.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
   './img/kuro-hero.png', './img/k/k-idle.jpg', './img/k/k-party.jpg', './img/kuro-mine.png', './img/kuro-team.png', './img/kuro-station.png',
   './img/kuro-cloud.png', './img/kuro-working.png',

@@ -300,3 +300,9 @@ details.proj-row[open] .pname::before{content:'▾ '}
 .kparty.show{animation:k-partyin .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes k-partyin{0%{transform:translateX(-50%) translateY(60px) scale(.7);opacity:0}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
 @media (prefers-reduced-motion: reduce){.kstage.k-bop,.kparty.show{animation:none !important}}
+
+/* สวิตช์เสียง/สั่น */
+dialog label.sw-row{flex-direction:row;align-items:center;gap:12px;font-size:14.5px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+dialog label.sw-row input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--kuro)}
+dialog label.sw-row span{display:flex;flex-direction:column;gap:2px}
+dialog label.sw-row small{font-size:12px;color:var(--muted)}

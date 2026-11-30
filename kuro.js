@@ -14,6 +14,8 @@
 
   const V = 'v=16';
   const src = (n) => 'img/k/' + n + '.mp4?' + V;
+  const FX = (snd, hap) => { if (window.UTFX) window.UTFX.fx(snd, hap); };
+  const SND = { think: 'think', smile: 'smile', yawn: 'yawn', ponder: 'ponder', grin: 'grin', blink: 'boing' };
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rand = (a) => a[Math.floor(Math.random() * a.length)];
   const lastSaid = new Map();
@@ -136,14 +138,15 @@
   let lastTap = null, taps = [], pressTimer = null, longFired = false;
   function tap() {
     poke();
-    if (asleep || current === 'sleep') return wakeUp();
+    if (asleep || current === 'sleep') { FX('wake', 'medium'); return wakeUp(); }
     const now = Date.now();
     taps = taps.filter((t) => now - t < 2500); taps.push(now);
-    if (taps.length >= 5) { taps = []; burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
+    if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
     let name;
     if (Math.random() < 0.1) { party('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨', true); name = 'grin'; }
     else { do { name = rand(TAP_POOL); } while (name === lastTap); }
     lastTap = name;
+    if (name !== 'grin' || !document.getElementById('kparty') || $('kparty').hidden) FX(SND[name], 'tap');
     act(name);
     burst(rand([['✨'], ['💜'], ['❓', '💭'], ['☕'], ['⭐', '✨'], ['💪']]));
   }
@@ -151,7 +154,7 @@
   stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   // กดค้าง = คำคมประจำวัน
   const dayQuote = () => { const d = new Date(); const k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return QUOTES[k % QUOTES.length]; };
-  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: '💬 คำคมวันนี้: ' + dayQuote(), ms: 7000 }); }, 650); });
+  stage.addEventListener('pointerdown', () => { longFired = false; clearTimeout(pressTimer); pressTimer = setTimeout(() => { longFired = true; poke(); FX('quote', 'medium'); if (asleep) { asleep = false; stage.classList.remove('sleeping'); } act('ponder', { text: '💬 คำคมวันนี้: ' + dayQuote(), ms: 7000 }); }, 650); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, () => clearTimeout(pressTimer)));
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -163,6 +166,7 @@
     pvT.textContent = text;
     pv.hidden = false; pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
     if (!reduce) { pvV.src = src('k-party'); try { pvV.currentTime = 0; } catch (_) {} safePlay(pvV); }
+    FX('party', 'party');
     if (!quiet) burst(['🎉', '✨', '🚀', '📈']);
     clearTimeout(partyTimer);
     partyTimer = setTimeout(closeParty, reduce ? 3500 : 7400);

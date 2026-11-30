@@ -169,6 +169,11 @@
     </div>
     <button type="button" class="link danger" id="btn-forget">ลบ token ออกจากเครื่องนี้</button>
     <hr>
+    <h2>เสียงและการสั่น</h2>
+    <label class="sw-row"><input type="checkbox" id="in-sound" switch checked><span>เสียงเอฟเฟกต์<small>กดคุโระ ติ๊กงาน กดปุ่ม และตอนฉลอง</small></span></label>
+    <label class="sw-row"><input type="checkbox" id="in-haptic" switch checked><span>สั่นเมื่อกด<small>สั่นเบา ๆ ตอนกด และสั่นยาวตอนปิดงานได้</small></span></label>
+    <p class="note" id="haptic-note" hidden>iPhone: สั่นได้ตั้งแต่ iOS 18 ขึ้นไป · ถ้าเปิดสวิตช์ปิดเสียงที่ข้างเครื่องไว้ แอปจะเงียบตาม</p>
+    <hr>
     <h2>OneDrive (Microsoft)</h2>
     <p class="note">ใส่รหัส 2 ตัวที่ IT ส่งมาหลังลงทะเบียนแอป · Redirect URI ที่ IT ต้องใส่: <code id="ms-redirect"></code></p>
     <label>Application (client) ID
@@ -195,6 +200,7 @@
   <p id="kparty-text"></p>
   <span class="kparty-x">แตะเพื่อปิด</span>
 </div>
+<script src="fx.js"></script>
 <script src="kuro.js"></script>
 </body>
 </html>
