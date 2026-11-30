@@ -19,7 +19,11 @@ const store = {
   del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
 
-const state = { tasks: [], loading: 0, loadedAt: null, pending: new Map(), expanded: new Set() };
+const state = { tasks: [], loading: 0, loadedAt: null, pending: new Map(), expanded: new Set(), sticky: new Map() };
+// งานที่เพิ่งติ๊ก: ค้างอยู่ที่เดิมก่อน (ติ๊กต่อกันได้หลายงาน) แล้วค่อยย้ายหมวดเมื่อหยุดติ๊ก 6 วินาที
+let stickyTimer = null;
+const STICKY_MS = 6000;
+function flushSticky() { clearTimeout(stickyTimer); stickyTimer = null; if (state.sticky.size) { state.sticky.clear(); renderAll(); } }
 
 // ---------- เรียก Asana ----------
 class AsanaError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -91,6 +95,7 @@ async function loadTasks() {
 }
 
 async function refresh() {
+  state.sticky.clear(); clearTimeout(stickyTimer);
   if (!store.get(K_TOKEN)) { openSettings(); renderAll(); return; }
   showMsg('');
   busy(+1);
@@ -187,17 +192,20 @@ function trailEl(doc) {
 
 // ---------- ติ๊กปิด/เปิดงาน (เขียนลง Asana เฉพาะตอนกดเท่านั้น) ----------
 async function setCompleted(t, completed) {
+  if (!state.sticky.has(t.gid)) state.sticky.set(t.gid, t.done);
+  clearTimeout(stickyTimer);
   state.pending.set(t.gid, completed);
   renderAll();
   try {
     await asana('/tasks/' + encodeURIComponent(t.gid), { method: 'PUT', body: { data: { completed } } });
     t.done = completed;
-    toast(completed ? 'ปิดงานใน Asana แล้ว ✓' : 'เปิดงานใหม่ใน Asana แล้ว');
+    toast(completed ? 'ปิดงานใน Asana แล้ว ✓ · ติ๊กงานอื่นต่อได้เลย' : 'เปิดงานใหม่ใน Asana แล้ว');
   } catch (e) {
     toast(e.status === 403 ? 'ไม่มีสิทธิ์แก้งานนี้ใน Asana' : 'บันทึกใน Asana ไม่สำเร็จ ลองอีกครั้ง');
   } finally {
     state.pending.delete(t.gid);
     renderAll();
+    if (!state.pending.size) { clearTimeout(stickyTimer); stickyTimer = setTimeout(flushSticky, STICKY_MS); }
   }
 }
 
@@ -262,8 +270,10 @@ function fillList(id, rows, emptyText) {
 
 function renderAll() {
   const v = view();
-  const open = v.filter((r) => !r.done && !r.mineDone);
-  const waiting = v.filter((r) => !r.done && r.mineDone);
+  const placed = (r) => (state.sticky.has(r.gid) ? state.sticky.get(r.gid) : r.done);   // หมวดที่แสดง (งานที่เพิ่งติ๊กยังอยู่ที่เดิม)
+  const open = v.filter((r) => !r.done && !r.mineDone);                                   // สำหรับนับตัวเลข
+  const openP = v.filter((r) => !placed(r) && !r.mineDone);                               // สำหรับรายการ
+  const waiting = v.filter((r) => !placed(r) && r.mineDone);
   const count = (b) => open.filter((r) => r.bucket === b).length;
   const ready = !!state.loadedAt;
   const set = (id, n) => { $(id).textContent = ready ? String(n) : '—'; };
@@ -271,10 +281,10 @@ function renderAll() {
   set('n-nodate', count('nodate')); set('n-done', v.filter((r) => r.done).length); set('n-waiting', waiting.length);
 
   const projects = new Map();
-  open.forEach((r) => ((r.projs && r.projs.length) ? r.projs : [{ gid: '', name: '(ไม่มีโปรเจกต์)' }]).forEach((p) => {
+  openP.forEach((r) => ((r.projs && r.projs.length) ? r.projs : [{ gid: '', name: '(ไม่มีโปรเจกต์)' }]).forEach((p) => {
     const key = p.gid || 'none';
     const o = projects.get(key) || { gid: p.gid, name: p.name, open: 0, overdue: 0, soon: 0, next: null, rows: [] };
-    o.open++; if (r.bucket === 'overdue') o.overdue++; if (r.bucket === 'soon') o.soon++;
+    if (!r.done) { o.open++; if (r.bucket === 'overdue') o.overdue++; if (r.bucket === 'soon') o.soon++; }
     if (r.days !== null && r.days >= 0 && (!o.next || r.due_on < o.next)) o.next = r.due_on;
     o.rows.push(r);
     projects.set(key, o);
@@ -292,10 +302,10 @@ function renderAll() {
   }
 
   const byDays = (a, b) => (a.days - b.days) || a.gid.localeCompare(b.gid);
-  fillList('list-overdue', open.filter((r) => r.bucket === 'overdue').sort((a, b) => (b.days - a.days) || a.gid.localeCompare(b.gid)), 'ไม่มีงานเลยกำหนด 🎉');
-  fillList('list-upcoming', open.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), 'ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า');
-  fillList('list-nodate', open.filter((r) => r.bucket === 'nodate'), 'ทุกงานมีวันครบกำหนดแล้ว');
-  fillList('list-later', open.filter((r) => r.bucket === 'later').sort(byDays), 'ไม่มีงานที่ครบกำหนดหลัง 30 วัน');
+  fillList('list-overdue', openP.filter((r) => r.bucket === 'overdue').sort((a, b) => (b.days - a.days) || a.gid.localeCompare(b.gid)), 'ไม่มีงานเลยกำหนด 🎉');
+  fillList('list-upcoming', openP.filter((r) => r.bucket === 'soon' || r.bucket === 'month').sort(byDays), 'ไม่มีงานที่ครบกำหนดใน 30 วันข้างหน้า');
+  fillList('list-nodate', openP.filter((r) => r.bucket === 'nodate'), 'ทุกงานมีวันครบกำหนดแล้ว');
+  fillList('list-later', openP.filter((r) => r.bucket === 'later').sort(byDays), 'ไม่มีงานที่ครบกำหนดหลัง 30 วัน');
   // ติดตามเอกสาร: เอกสารที่ยังเดินเรื่องอยู่ (ไม่ซ้ำ) — ขั้นที่รอคุณขึ้นก่อน
   const me = store.get(K_ME);
   const docs = Array.from(state.docs.values()).filter((d) => !d.completed && d.steps.length);
@@ -324,7 +334,7 @@ function renderAll() {
   }
 
   fillList('list-waiting', waiting.sort((a, b) => ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.gid.localeCompare(b.gid)), state.subLoading ? 'กำลังเช็กงานย่อย…' : 'ไม่มีงานที่รอคนอื่น');
-  fillList('list-done', v.filter((r) => r.done).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), 'ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา');
+  fillList('list-done', v.filter((r) => placed(r)).sort((a, b) => (b.due_on || '').localeCompare(a.due_on || '')), 'ยังไม่มีงานที่ปิดใน 14 วันที่ผ่านมา');
 
   const pl = $('list-projects');
   pl.replaceChildren();
@@ -417,6 +427,7 @@ function forgetToken() {
 function showTab(id) {
   document.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.id !== id; });
+  flushSticky();
   document.dispatchEvent(new CustomEvent('ut-tab', { detail: id }));
 }
 
@@ -434,7 +445,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v10';
+const APP_VERSION = 'v11';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;
