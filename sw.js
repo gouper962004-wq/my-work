@@ -1,6 +1,6 @@
 // Service worker: เก็บไฟล์ของแอปไว้ในเครื่อง เพื่อให้เปิดเร็วและเปิดได้แม้สัญญาณไม่ดี
 // ข้อมูลจาก Asana ไม่ถูกเก็บที่นี่ (ดึงสดทุกครั้ง)
-const VERSION = 'ut-v19';
+const VERSION = 'ut-v20';
 const SHELL = [
   './', './index.html', './app.css', './i18n.js', './i18n-dict.js', './app.js', './team.js', './stations.js', './onedrive.js', './fx.js', './kuro.js', './game.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',

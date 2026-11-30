@@ -143,7 +143,7 @@
     taps = taps.filter((t) => now - t < 2500); taps.push(now);
     if (taps.length >= 5) { taps = []; FX('spam', 'spam'); burst(['💫', '😵', '🌀']); return act('yawn', { text: rand(SPAM) }); }
     let name;
-    if (Math.random() < 0.1) { party(t('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨'), true); name = 'grin'; }
+    if (Math.random() < 0.04 && party(t('เซอร์ไพรส์! คุโระโชว์พลังข้อมูล ✨'), true, 30)) name = 'grin';
     else { do { name = rand(TAP_POOL); } while (name === lastTap); }
     lastTap = name;
     if (name !== 'grin' || !document.getElementById('kparty') || $('kparty').hidden) FX(SND[name], 'tap');
@@ -161,15 +161,21 @@
   // ---------- ฉลองใหญ่ (วิดีโอพลังข้อมูล) ----------
   const pv = $('kparty'), pvV = $('kv-party'), pvT = $('kparty-text');
   let partyTimer = null;
-  function party(text, quiet) {
-    if (!pv || !pvV) return;
+  // เว้นระยะไม่ให้ขึ้นบ่อย (นาที) — จำเวลาล่าสุดไว้ในเครื่อง
+  const K_PARTY = 'ut_party_last';
+  function partyReady(min) { let last = 0; try { last = +localStorage.getItem(K_PARTY) || 0; } catch (_) {} return Date.now() - last >= min * 60000; }
+  function party(text, quiet, coolMin) {
+    if (!pv || !pvV) return false;
+    if (coolMin && !partyReady(coolMin)) return false;
+    try { localStorage.setItem(K_PARTY, String(Date.now())); } catch (_) {}
     pvT.textContent = text;
     pv.hidden = false; pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
     if (!reduce) { pvV.src = src('k-party'); try { pvV.currentTime = 0; } catch (_) {} safePlay(pvV); }
     FX('party', 'party');
     if (!quiet) burst(['🎉', '✨', '🚀', '📈']);
     clearTimeout(partyTimer);
-    partyTimer = setTimeout(closeParty, reduce ? 3500 : 7400);
+    partyTimer = setTimeout(closeParty, reduce ? 3500 : 5500);
+    return true;
   }
   function closeParty() { if (!pv) return; pv.classList.remove('show'); pv.hidden = true; if (pvV) pvV.pause(); clearTimeout(partyTimer); }
   if (pv) pv.addEventListener('click', closeParty);
@@ -198,8 +204,8 @@
     const heroVisible = hero.getBoundingClientRect().bottom > 40;
     if (done) {
       ticks++;
-      const text = ticks % 5 === 0 ? t('ปิดไปแล้ว ') + ticks + t(' งานรอบนี้! สุดยอด 🔥') : rand(DONE);
-      if (ticks % 5 === 0) party(text);
+      const text = ticks % 10 === 0 ? t('ปิดไปแล้ว ') + ticks + t(' งานรอบนี้! สุดยอด 🔥') : rand(DONE);
+      if (ticks % 10 === 0) party(text, false, 10);
       if (heroVisible) {
         const go = () => { act('grin', { text }); burst(['🎉', '✨', '✓']); };
         if (asleep) wakeUp(go); else go();
@@ -231,7 +237,7 @@
     if (over === null) return;
     let text, name;
     if (prevOver !== null && prevOver > 0 && over === 0) {
-      party(t('เคลียร์งานเลยกำหนดหมดแล้ว! 🎉'));
+      party(t('เคลียร์งานเลยกำหนดหมดแล้ว! 🎉'), false, 2);
       text = t('ไม่มีงานเลยกำหนดแล้ว เก่งที่สุด!'); name = 'grin';
     } else if (firstSummary || refreshing) {
       if (over === 0) { text = t('ไม่มีงานเลยกำหนดเลย เยี่ยมมาก ✨') + (soon ? t(' · ใกล้กำหนด ') + soon + t(' งาน') : ''); name = 'smile'; }

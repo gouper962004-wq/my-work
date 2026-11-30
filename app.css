@@ -292,13 +292,13 @@ details.proj-row[open] .pname::before{content:'▾ '}
 .k-popup video{height:52px;width:52px;border-radius:50%;object-fit:cover;background:#0d121c;flex:none}
 
 /* ฉลองใหญ่ */
-.kparty{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;width:min(92vw,420px);transform:translateX(-50%);background:var(--panel2);border:1px solid #4b3fa0;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 40px rgba(90,141,238,.35);cursor:pointer}
+.kparty{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;width:min(160px,44vw);background:var(--panel2);border:1px solid #4b3fa0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(90,141,238,.3);cursor:pointer}
 .kparty[hidden]{display:none}
 .kparty video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#05070d}
-.kparty p{margin:0;padding:10px 14px 2px;font-size:15px;color:var(--fg);text-align:center}
-.kparty-x{display:block;text-align:center;font-size:11px;color:var(--muted);padding:2px 0 10px}
-.kparty.show{animation:k-partyin .5s cubic-bezier(.3,1.5,.5,1)}
-@keyframes k-partyin{0%{transform:translateX(-50%) translateY(60px) scale(.7);opacity:0}100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+.kparty p{margin:0;padding:5px 9px 7px;font-size:11.5px;line-height:1.35;color:var(--fg)}
+.kparty-x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(11,12,22,.7);color:#cfcaf5;font-size:11px;line-height:22px;text-align:center}
+.kparty.show{animation:k-partyin .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes k-partyin{0%{transform:translateX(-120%);opacity:0}100%{transform:translateX(0);opacity:1}}
 @media (prefers-reduced-motion: reduce){.kstage.k-bop,.kparty.show{animation:none !important}}
 
 /* สวิตช์เสียง/สั่น */
