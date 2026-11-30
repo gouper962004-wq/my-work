@@ -1,13 +1,13 @@
 // Service worker: เก็บไฟล์ของแอปไว้ในเครื่อง เพื่อให้เปิดเร็วและเปิดได้แม้สัญญาณไม่ดี
 // ข้อมูลจาก Asana ไม่ถูกเก็บที่นี่ (ดึงสดทุกครั้ง)
-const VERSION = 'ut-v2';
+const VERSION = 'ut-v3';
 const SHELL = [
-  './', './index.html', './app.css', './app.js', './team.js', './stations.js', './manifest.webmanifest',
+  './', './index.html', './app.css', './app.js', './team.js', './stations.js', './onedrive.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png',
   './img/kuro-hero.png', './img/kuro-mine.png', './img/kuro-team.png', './img/kuro-station.png',
   './img/kuro-cloud.png', './img/kuro-working.png',
   './img/i-overdue.png', './img/i-due14.png', './img/i-due30.png', './img/i-done14.png', './img/i-pile.png',
-  './img/i-mine.png', './img/i-overview.png', './img/i-station.png', './img/i-op2026.png', './img/i-working.png', './img/i-active.png', './img/i-subproj.png', './img/i-risk.png', './img/i-files.png'
+  './img/i-mine.png', './img/i-overview.png', './img/i-station.png', './img/i-op2026.png', './img/i-working.png', './img/i-active.png', './img/i-subproj.png', './img/i-risk.png', './img/i-files.png', './img/i-odopen.png'
 ];
 
 self.addEventListener('install', (e) => {

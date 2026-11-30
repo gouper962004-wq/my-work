@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="งาน UNIQTEK">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://app.asana.com; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://app.asana.com https://login.microsoftonline.com https://graph.microsoft.com; img-src 'self' data:; style-src 'self'; script-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>งานของฉัน — UNIQTEK</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -117,10 +117,26 @@
     </section>
   </main>
   <main class="pane" id="tab-od" role="tabpanel" hidden>
-    <section class="card soon-card"><img class="h-ico big" src="img/i-op2026.png" alt=""><h2>OneDrive · operation 2026</h2><p>มาในเฟส 3 หลังจาก IT ลงทะเบียนแอปใน Microsoft ให้แล้ว</p><a class="btn" href="https://uniqtek-my.sharepoint.com/personal/admin_unt_uniqtek_onmicrosoft_com/Documents/Main%20Department/Operation/operation%202026" target="_blank" rel="noopener noreferrer">เปิด operation 2026 ใน OneDrive ↗</a></section>
+    <section class="card">
+      <h2><img class="h-ico" src="img/i-op2026.png" alt="">OneDrive · operation 2026</h2>
+      <div id="od-status"></div>
+    </section>
+    <section class="card" id="od-explorer" hidden>
+      <div class="head"><h2><img class="h-ico" src="img/i-odopen.png" alt="">เปิดดูโฟลเดอร์และไฟล์</h2><button type="button" class="btn ghost sm" id="od-home">⌂ operation 2026</button></div>
+      <div class="crumbs" id="od-crumbs"></div>
+      <p class="hint">แตะโฟลเดอร์เพื่อเข้าไป · แตะไฟล์เพื่อเปิดในตัวอ่านของ Microsoft</p>
+      <div class="list" id="od-items"></div>
+    </section>
+    <section class="card" id="od-index-card" hidden>
+      <div class="head"><h2><img class="h-ico" src="img/i-files.png" alt="">ค้นหาโฟลเดอร์งาน (<span id="od-count">—</span>)</h2>
+        <select id="od-group" aria-label="กลุ่มงาน"><option value="">ทุกกลุ่ม</option></select>
+      </div>
+      <input class="search" id="od-q" type="search" maxlength="80" placeholder="ค้นหาชื่อหรือเลขงาน เช่น 26-00152">
+      <div class="list" id="od-index"></div>
+    </section>
   </main>
 
-  <footer class="foot">เฟส 2 · ข้อมูลดึงสดจาก Asana ทุกครั้งที่เปิด · token เก็บเฉพาะในเครื่องนี้ · <span id="updated"></span></footer>
+  <footer class="foot">เฟส 3 · ข้อมูลดึงสดจาก Asana ทุกครั้งที่เปิด · token เก็บเฉพาะในเครื่องนี้ · <span id="updated"></span></footer>
 </div>
 
 <!-- ===== ตั้งค่า / ใส่ token ===== -->
@@ -141,6 +157,17 @@
       <button type="button" class="btn ghost" id="btn-close">ปิด</button>
     </div>
     <button type="button" class="link danger" id="btn-forget">ลบ token ออกจากเครื่องนี้</button>
+    <hr>
+    <h2>OneDrive (Microsoft)</h2>
+    <p class="note">ใส่รหัส 2 ตัวที่ IT ส่งมาหลังลงทะเบียนแอป · Redirect URI ที่ IT ต้องใส่: <code id="ms-redirect"></code></p>
+    <label>Application (client) ID
+      <input id="in-ms-client" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    </label>
+    <label>Directory (tenant) ID
+      <input id="in-ms-tenant" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    </label>
+    <p class="msg" id="ms-msg" hidden></p>
+    <div class="row"><button type="button" class="btn" id="btn-ms-save">บันทึก Microsoft</button></div>
   </form>
 </dialog>
 
@@ -150,5 +177,6 @@
 <script src="app.js"></script>
 <script src="team.js"></script>
 <script src="stations.js"></script>
+<script src="onedrive.js"></script>
 </body>
 </html>

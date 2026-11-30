@@ -215,6 +215,8 @@ function renderAll() {
   else Array.from(projects.values()).sort((a, b) => (b.overdue - a.overdue) || (b.soon - a.soon) || (b.open - a.open) || a.name.localeCompare(b.name)).forEach((p) => {
     const row = el('div', 'proj-row');
     const l = el('div'); l.append(el('div', null, p.name), el('div', 'meta', p.next ? 'ครบกำหนดถัดไป ' + fmtDate(p.next) : ''));
+    const hit = window.UT_odFind ? window.UT_odFind(p.name) : null;
+    if (hit) { const b = el('button', 'link', '📁 เปิดโฟลเดอร์งานใน OneDrive (' + hit.group + ')'); b.type = 'button'; b.addEventListener('click', () => window.UT_odJump(hit)); l.appendChild(b); }
     const r = el('div', 'cnt');
     r.append(el('div', null, 'ค้าง ' + p.open));
     if (p.overdue) r.appendChild(el('span', 'pill late', 'เลย ' + p.overdue));

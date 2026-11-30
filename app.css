@@ -177,3 +177,16 @@ select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line)
 .stform .btn{justify-self:start}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ===== เฟส 3: OneDrive ===== */
+.crumbs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:14px;margin:8px 0}
+.crumb{background:none;border:0;padding:2px 0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.od-row{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:var(--bg);border:0;border-radius:12px;padding:10px;cursor:pointer}
+.od-row:active{background:var(--panel2)}
+.od-ic{font-size:18px}
+.od-name{overflow-wrap:anywhere}
+.search{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);margin:8px 0}
+dialog hr{border:0;border-top:1px solid var(--line);margin:8px 0;width:100%}
+dialog code{font-size:12px;overflow-wrap:anywhere;color:#cfcaf5}
+dialog{max-height:90vh;overflow:auto}
+.proj-row .link{display:block;text-align:left;padding:4px 0 0;font-size:12.5px;color:#c9bcff}
