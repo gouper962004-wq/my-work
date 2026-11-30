@@ -193,3 +193,6 @@ dialog{max-height:90vh;overflow:auto}
 #od-status{display:flex;flex-direction:column;align-items:flex-start;gap:8px}#od-status p{margin:0}
 
 .waitnote{font-size:12px;color:var(--ok);margin-top:3px;overflow-wrap:anywhere}
+
+.tile.wide{grid-column:1 / -1}
+@media (min-width:700px){.tile.wide{grid-column:auto}}
