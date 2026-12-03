@@ -1631,6 +1631,16 @@ Object.assign(I18N, {
 "เสียงญี่ปุ่นใช้คลิปเสียงจริงของคุโระ + เสียงอ่านภาษาญี่ปุ่นของเครื่อง · ถ้าไม่มีเสียง ให้เช็กการตั้งค่า “แปลงข้อความเป็นเสียง” ของมือถือว่ามีภาษาญี่ปุ่น": ["ສຽງຍີ່ປຸ່ນໃຊ້ຄລິບສຽງແທ້ຂອງຄຸໂຣະ + ສຽງອ່ານພາສາຍີ່ປຸ່ນຂອງເຄື່ອງ · ຖ້າບໍ່ມີສຽງ ໃຫ້ກວດການຕັ້ງຄ່າ “ແປງຂໍ້ຄວາມເປັນສຽງ” ຂອງມືຖືວ່າມີພາສາຍີ່ປຸ່ນ", "Japanese uses Kuro's real voice clips + your device's Japanese text-to-speech · no sound? make sure your phone's Text-to-speech has Japanese"],
 });
 
+Object.assign(I18N, {
+"ค้นหางาน เอกสาร โปรเจกต์ หรือชื่อคน…": ["ຄົ້ນຫາວຽກ ເອກະສານ ໂປຣເຈັກ ຫຼື ຊື່ຄົນ…", "Search tasks, documents, projects or people…"],
+"ค้นหางาน": ["ຄົ້ນຫາວຽກ", "Search tasks"],
+"ล้างคำค้น": ["ລຶບຄຳຄົ້ນ", "Clear search"],
+"🔍 ผลการค้นหา": ["🔍 ຜົນການຄົ້ນຫາ", "🔍 Search results"],
+"ค้นจากงานค้างและงานที่ปิดใน 14 วันที่โหลดไว้ · ติ๊กปิดงานจากตรงนี้ได้เลย": ["ຄົ້ນຈາກວຽກຄ້າງ ແລະ ວຽກທີ່ປິດໃນ 14 ມື້ທີ່ໂຫຼດໄວ້ · ຕິກປິດວຽກຈາກບ່ອນນີ້ໄດ້ເລີຍ", "Searches open tasks and tasks closed in the last 14 days · you can tick tasks right here"],
+"ไม่พบงานที่ตรงกับ ": ["ບໍ່ພົບວຽກທີ່ກົງກັບ ", "No tasks match "],
+"แสดง 60 รายการแรก — พิมพ์คำค้นให้เจาะจงขึ้น": ["ສະແດງ 60 ລາຍການທຳອິດ — ພິມຄຳຄົ້ນໃຫ້ລະອຽດຂຶ້ນ", "Showing the first 60 — type more to narrow it down"],
+});
+
 // แปลหน้าเว็บตอนเปิด
 document.documentElement.lang = LANG;
 document.title = t(document.title.trim());

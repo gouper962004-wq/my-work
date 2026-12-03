@@ -47,6 +47,12 @@
 
   <!-- ===== งานของฉัน ===== -->
   <main class="pane" id="tab-mine" role="tabpanel">
+    <div class="searchbar" role="search">
+      <span class="sb-ico" aria-hidden="true">🔍</span>
+      <input type="search" id="q" placeholder="ค้นหางาน เอกสาร โปรเจกต์ หรือชื่อคน…" aria-label="ค้นหางาน" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="q-x" class="sb-x" aria-label="ล้างคำค้น" hidden>✕</button>
+    </div>
+    <section class="card" id="sec-search" hidden><h2>🔍 ผลการค้นหา<span class="sb-n" id="n-search"></span></h2><p class="hint">ค้นจากงานค้างและงานที่ปิดใน 14 วันที่โหลดไว้ · ติ๊กปิดงานจากตรงนี้ได้เลย</p><div class="list" id="list-search"></div></section>
     <p class="lede" id="lede">กำลังโหลดงานจาก Asana…</p>
 
     <section class="tiles">

@@ -347,3 +347,16 @@ dialog label.lang-opt input{position:absolute;opacity:0;pointer-events:none}
 
 .vlangs{grid-template-columns:1.3fr 1fr}
 .vlangs .lang-opt span{font-size:13px}
+
+/* ช่องค้นหา */
+.searchbar{position:relative;display:flex;align-items:center}
+.searchbar input{width:100%;font:inherit;font-size:16px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 46px 12px 42px;outline:none;-webkit-appearance:none;appearance:none}
+.searchbar input::placeholder{color:var(--muted)}
+.searchbar input:focus{border-color:var(--kuro);box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+.searchbar input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sb-ico{position:absolute;left:14px;font-size:16px;opacity:.75;pointer-events:none}
+.sb-x{position:absolute;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--fg);font-size:13px;cursor:pointer}
+.sb-x[hidden]{display:none}
+.sb-n{font-size:13px;color:var(--muted);margin-left:8px;font-weight:400}
+#tab-mine.searching > :not(.searchbar):not(#sec-search){display:none !important}
+mark{background:rgba(255,197,107,.35);color:inherit;border-radius:3px;padding:0 1px}

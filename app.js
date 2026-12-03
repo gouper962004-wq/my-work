@@ -82,11 +82,11 @@ async function loadTasks() {
   const rows = [];
   for (let page = 0; page < 10 && path; page++) {
     const j = await asana(path);
-    (j.data || []).forEach((t) => rows.push({
-      gid: String(t.gid), name: t.name || t('(ไม่มีชื่อ)'), due_on: t.due_on || null, done: !!t.completed, nsub: Number(t.num_subtasks) || 0, mineDone: false, waitingOn: '', parentGid: t.parent && t.parent.gid ? String(t.parent.gid) : null, parentName: (t.parent && t.parent.name) || '',
-      project: (t.projects || []).map((p) => p.name).filter(Boolean).join(' · '),
-      projs: (t.projects || []).filter((p) => p && p.gid).map((p) => ({ gid: String(p.gid), name: p.name || '' })),
-      url: /^https:\/\/app\.asana\.com\//.test(t.permalink_url || '') ? t.permalink_url : null,
+    (j.data || []).forEach((x) => rows.push({
+      gid: String(x.gid), name: x.name || t('(ไม่มีชื่อ)'), due_on: x.due_on || null, done: !!x.completed, nsub: Number(x.num_subtasks) || 0, mineDone: false, waitingOn: '', parentGid: x.parent && x.parent.gid ? String(x.parent.gid) : null, parentName: (x.parent && x.parent.name) || '',
+      project: (x.projects || []).map((p) => p.name).filter(Boolean).join(' · '),
+      projs: (x.projects || []).filter((p) => p && p.gid).map((p) => ({ gid: String(p.gid), name: p.name || '' })),
+      url: /^https:\/\/app\.asana\.com\//.test(x.permalink_url || '') ? x.permalink_url : null,
     }));
     const off = j.next_page && j.next_page.offset;
     path = off ? path.replace(/&offset=[^&]*/, '') + '&offset=' + encodeURIComponent(off) : null;
@@ -191,20 +191,20 @@ function trailEl(doc) {
 }
 
 // ---------- ติ๊กปิด/เปิดงาน (เขียนลง Asana เฉพาะตอนกดเท่านั้น) ----------
-async function setCompleted(t, completed) {
-  if (!state.sticky.has(t.gid)) state.sticky.set(t.gid, t.done);
+async function setCompleted(task, completed) {
+  if (!state.sticky.has(task.gid)) state.sticky.set(task.gid, task.done);
   clearTimeout(stickyTimer);
-  state.pending.set(t.gid, completed);
+  state.pending.set(task.gid, completed);
   renderAll();
   try {
-    await asana('/tasks/' + encodeURIComponent(t.gid), { method: 'PUT', body: { data: { completed } } });
-    t.done = completed;
+    await asana('/tasks/' + encodeURIComponent(task.gid), { method: 'PUT', body: { data: { completed } } });
+    task.done = completed;
     toast(completed ? t('ปิดงานใน Asana แล้ว ✓ · ติ๊กงานอื่นต่อได้เลย') : t('เปิดงานใหม่ใน Asana แล้ว'));
     document.dispatchEvent(new CustomEvent('ut-tick', { detail: { completed } }));
   } catch (e) {
     toast(e.status === 403 ? t('ไม่มีสิทธิ์แก้งานนี้ใน Asana') : t('บันทึกใน Asana ไม่สำเร็จ ลองอีกครั้ง'));
   } finally {
-    state.pending.delete(t.gid);
+    state.pending.delete(task.gid);
     renderAll();
     if (!state.pending.size) { clearTimeout(stickyTimer); stickyTimer = setTimeout(flushSticky, STICKY_MS); }
   }
@@ -386,7 +386,55 @@ function renderAll() {
     }
   }
 
+  renderSearch();
   $('updated').textContent = APP_VERSION + ' · ' + (state.loadedAt ? t('อัปเดต ') + pad(state.loadedAt.getHours()) + ':' + pad(state.loadedAt.getMinutes()) + t(' น.') : '');
+}
+
+// ---------- ค้นหา (ค้นจากงานที่โหลดไว้แล้วในเครื่อง ไม่ดึงข้อมูลจาก Asana เพิ่ม) ----------
+let searchQ = '';
+const norm = (s) => String(s || '').normalize('NFC').toLowerCase();
+function haystack(r) {
+  const parts = [r.name, r.project, r.parentName, fmtDate(r.due_on)];
+  const doc = state.docs.get(r.parentGid || r.gid);
+  if (doc) { parts.push(doc.name); doc.steps.forEach((s) => parts.push(s.name, s.who)); }
+  return norm(parts.join(' \n '));
+}
+// ไฮไลต์คำที่ค้นในข้อความ (ทำงานกับ text node เท่านั้น ไม่แทรก HTML)
+function markText(node, words) {
+  if (!words.length) return;
+  const re = new RegExp('(' + words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+  nodes.forEach((n) => {
+    const parts = n.nodeValue.split(re);
+    if (parts.length < 2) return;
+    const frag = document.createDocumentFragment();
+    parts.forEach((p, i) => { if (!p) return; frag.appendChild(i % 2 ? el('mark', null, p) : document.createTextNode(p)); });
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+function renderSearch() {
+  const on = !!searchQ.trim();
+  $('tab-mine').classList.toggle('searching', on);
+  $('sec-search').hidden = !on;
+  $('q-x').hidden = !searchQ;
+  if (!on) return;
+  const words = norm(searchQ).split(/\s+/).filter(Boolean);
+  const placed = (r) => (state.sticky.has(r.gid) ? state.sticky.get(r.gid) : r.done);
+  const hits = view().filter((r) => { const h = haystack(r); return words.every((w) => h.includes(w)); })
+    .sort((a, b) => (placed(a) - placed(b)) || ((a.days ?? 1e9) - (b.days ?? 1e9)) || a.name.localeCompare(b.name));
+  $('n-search').textContent = state.loadedAt ? String(hits.length) : '';
+  const box = $('list-search');
+  box.replaceChildren();
+  if (!store.get(K_TOKEN)) { box.appendChild(emptyEl(t('ยังไม่ได้เชื่อม Asana — แตะ ⚙ ด้านบน'))); return; }
+  if (state.loading && !state.loadedAt) { box.appendChild(emptyEl(t('กำลังโหลด…'), true)); return; }
+  if (!hits.length) { box.appendChild(emptyEl(t('ไม่พบงานที่ตรงกับ ') + '“' + searchQ.trim() + '”')); return; }
+  hits.slice(0, 60).forEach((r) => {
+    const row = taskEl(r);
+    row.querySelectorAll('.tname, .proj').forEach((n) => markText(n, words));
+    box.appendChild(row);
+  });
+  if (hits.length > 60) box.appendChild(emptyEl(t('แสดง 60 รายการแรก — พิมพ์คำค้นให้เจาะจงขึ้น')));
 }
 
 // ---------- ข้อความ ----------
@@ -458,7 +506,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.loadedAt && Date.now() - state.loadedAt.getTime() > 5 * 60e3) refresh();
 });
 
-const APP_VERSION = 'v23';
+const APP_VERSION = 'v24';
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // มีเวอร์ชันใหม่ → service worker ตัวใหม่เข้ามาคุม → โหลดหน้าใหม่ 1 ครั้งอัตโนมัติ
   const hadController = !!navigator.serviceWorker.controller;
@@ -484,6 +532,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   const check = () => { btn.hidden = window.scrollY < 600; ticking = false; };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } }, { passive: true });
   btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+})();
+
+// ช่องค้นหา
+(() => {
+  const q = $('q');
+  let timer = null;
+  const run = () => { searchQ = q.value; renderSearch(); };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { q.value = ''; run(); q.blur(); }
+    else if (e.key === 'Enter') q.blur();
+  });
+  $('q-x').addEventListener('click', () => { q.value = ''; run(); q.focus(); });
 })();
 
 renderAll();
